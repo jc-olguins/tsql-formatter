@@ -1,54 +1,54 @@
-# T-SQL Formatter 設計仕様書
+# Especificación de diseño de T-SQL Formatter
 
-SSMS 22用のT-SQLフォーマッタープラグイン
+Plugin de T-SQL Formatter para SSMS 22
 
-## プロジェクト概要
+## Descripción general del proyecto
 
-| 項目 | 内容 |
-|------|------|
-| プラグイン名 | T-SQL Formatter |
-| 対象SSMS | 22 |
-| 開発言語 | C# |
+| Elemento | Detalle |
+|----------|---------|
+| Nombre del plugin | T-SQL Formatter |
+| SSMS objetivo | 22 |
+| Lenguaje de desarrollo | C# |
 | UI | WPF |
-| ライセンス | MIT |
-| 配布 | 社内配布 → GitHub Releases |
+| Licencia | MIT |
+| Distribución | Distribución interna → GitHub Releases |
 
-## 技術スタック
+## Tecnologías
 
-- **SQLパーサー**: Microsoft.SqlServer.TransactSql.ScriptDom（NuGet: Microsoft.SqlServer.DacFx）
-- **UI フレームワーク**: WPF
-- **設定ファイル形式**: JSON
+- **Analizador SQL**: Microsoft.SqlServer.TransactSql.ScriptDom (NuGet: Microsoft.SqlServer.DacFx)
+- **Framework UI**: WPF
+- **Formato de archivo de configuración**: JSON
 
-## フォーマットルール
+## Reglas de formato
 
-### 基本ルール
+### Reglas básicas
 
-| 項目 | 設定 |
-|------|------|
-| インデント | タブ |
-| キーワード | 大文字（SELECT, FROM, WHERE等） |
-| カンマ位置 | 行頭 |
-| 改行 | 各句ごと（SELECT, FROM, WHERE, JOIN, ORDER BY等） |
-| 演算子周りのスペース | あり（`=`, `<>`, `AND`, `OR`等） |
-| 括弧内スペース | なし `ISNULL(column, 0)` |
-| ASキーワード | 強制（エイリアスには必ずASを付ける） |
-| 空白行 | 句の間には入れない |
+| Elemento | Configuración |
+|----------|---------------|
+| Sangría | Tabulación |
+| Palabras clave | Mayúsculas (SELECT, FROM, WHERE, etc.) |
+| Posición de comas | Al inicio de línea |
+| Saltos de línea | Por cláusula (SELECT, FROM, WHERE, JOIN, ORDER BY, etc.) |
+| Espacios alrededor de operadores | Sí (`=`, `<>`, `AND`, `OR`, etc.) |
+| Espacios dentro de paréntesis | No `ISNULL(column, 0)` |
+| Palabra clave AS | Forzada (los alias siempre llevan AS) |
+| Líneas en blanco | No se insertan entre cláusulas |
 
-### JOIN句
+### Cláusula JOIN
 
-- 独立した行に配置
-- ON句はインデントする
+- Se coloca en una línea independiente
+- La cláusula ON se indenta
 
-### サブクエリ
+### Subconsultas
 
-- サブクエリ内はインデントを深くする
+- Las subconsultas tienen mayor nivel de sangría
 
-### ORDER BY句
+### Cláusula ORDER BY
 
-- 独立した行に配置
-- ASC/DESCは省略可能（ASCはデフォルト）
+- Se coloca en una línea independiente
+- ASC/DESC es opcional (ASC es el valor predeterminado)
 
-### CASE文
+### Sentencia CASE
 
 ```sql
 CASE
@@ -58,24 +58,24 @@ CASE
 END
 ```
 
-### コメント
+### Comentarios
 
-- 既存コメントの位置を保持
-- コメント内のフォーマットはそのまま維持
+- Se conserva la posición de los comentarios existentes
+- El formato dentro de los comentarios se mantiene tal cual
 
-### エラーハンドリング
+### Manejo de errores
 
-- 構文エラーのあるSQLはフォーマットしない
+- El SQL con errores de sintaxis no se formatea
 
-## フォーマット例
+## Ejemplo de formato
 
-### Before
+### Antes
 
 ```sql
 select id,name,created_at from users u inner join orders o on u.id=o.user_id where u.status='active' and o.amount>100
 ```
 
-### After
+### Después
 
 ```sql
 SELECT
@@ -89,85 +89,85 @@ WHERE u.status = 'active'
     AND o.amount > 100
 ```
 
-## 機能仕様
+## Especificaciones funcionales
 
-### ショートカットキー
+### Tecla de acceso rápido
 
-- 現在未設定（SSMSとの競合を避けるため）
-- 将来的にユーザーが設定画面からカスタマイズ可能にする予定
+- Sin configurar actualmente (para evitar conflictos con SSMS)
+- En el futuro, los usuarios podrán personalizarla desde la ventana de configuración
 
-### 適用範囲
+### Ámbito de aplicación
 
-- デフォルト: ドキュメント全体
-- 設定で選択範囲のみに変更可能
+- Predeterminado: documento completo
+- Se puede cambiar a solo la selección mediante configuración
 
-### 設定画面
+### Ventana de configuración
 
-- WPFで実装
-- すべてのフォーマットルールをカスタマイズ可能
+- Implementada en WPF
+- Permite personalizar todas las reglas de formato
 
-### プリセット機能
+### Función de presets
 
-- 複数のフォーマットスタイルを保存・切替可能
+- Permite guardar y cambiar entre múltiples estilos de formato
 
-### 設定ファイルの保存場所（ハイブリッド方式）
+### Ubicación del archivo de configuración (método híbrido)
 
-| 優先度 | 場所 | 用途 |
-|--------|------|------|
-| 1（高） | プロジェクトフォルダの `.sqlformatter.json` | チーム共有用 |
-| 2（低） | `%APPDATA%\T-SQL Formatter\settings.json` | 個人デフォルト |
+| Prioridad | Ubicación | Uso |
+|-----------|-----------|-----|
+| 1 (alta) | `.sqlformatter.json` en la carpeta del proyecto | Configuración compartida del equipo |
+| 2 (baja) | `%APPDATA%\T-SQL Formatter\settings.json` | Configuración personal predeterminada |
 
-プロジェクト設定があればそちらを優先、なければ個人設定を使用する。
+Si existe una configuración de proyecto, tiene prioridad; de lo contrario, se usa la configuración personal.
 
-## 開発フェーズ
+## Fases de desarrollo
 
-### Phase 1（初期リリース）
+### Fase 1 (versión inicial)
 
-- フォーマット機能
-- 設定画面
-- プリセット機能
-- ショートカットキー対応
+- Función de formato
+- Ventana de configuración
+- Función de presets
+- Soporte de tecla de acceso rápido
 
-### Phase 2（将来の拡張）
+### Fase 2 (expansiones futuras)
 
-- Linter機能
-  - テーブル修飾子の自動付与（`id` → `u.id`）
-  - SSMSの接続情報を利用してスキーマ取得
-- その他の静的解析機能（未定）
+- Función de Linter
+  - Adición automática de calificadores de tabla (`id` → `u.id`)
+  - Obtención de esquema mediante la información de conexión de SSMS
+- Otras funciones de análisis estático (por definir)
 
-## 対応するSQL文
+## Sentencias SQL compatibles
 
 - SELECT
 - INSERT
 - UPDATE
 - DELETE
 - CREATE / ALTER TABLE
-- ストアドプロシージャ
-- その他すべてのT-SQL構文
+- Procedimientos almacenados
+- Todas las demás sintaxis T-SQL
 
-## アーキテクチャ
+## Arquitectura
 
 ```text
 T-SQL Formatter/
 ├── src/
-│   ├── Core/              # フォーマットロジック
-│   │   ├── Formatter.cs
-│   │   ├── Rules/         # 各フォーマットルール
-│   │   └── Parser/        # ScriptDomラッパー
-│   ├── UI/                # WPF設定画面
-│   │   ├── SettingsWindow.xaml
+│   ├── Core/              # Lógica de formato
+│   │   ├── Formateador.cs
+│   │   ├── Rules/         # Reglas de formato individuales
+│   │   └── Parser/        # Envoltorio de ScriptDom
+│   ├── UI/                # Ventana de configuración WPF
+│   │   ├── VentanaConfiguracion.xaml
 │   │   └── ViewModels/
-│   ├── Settings/          # 設定管理
-│   │   ├── SettingsManager.cs
+│   ├── Settings/          # Gestión de configuración
+│   │   ├── GestorConfiguracion.cs
 │   │   └── Presets/
-│   └── Plugin/            # SSMSプラグイン統合
-│       └── TSqlFormatterPackage.cs
-├── tests/                 # ユニットテスト
-├── scripts/               # インストールスクリプト
-└── docs/                  # ドキュメント
+│   └── Plugin/            # Integración con SSMS
+│       └── PaqueteTSqlFormateador.cs
+├── tests/                 # Pruebas unitarias
+├── scripts/               # Scripts de instalación
+└── docs/                  # Documentación
 ```
 
-## テスト
+## Pruebas
 
-- 各フォーマットルールに対するユニットテストを作成
-- 複雑なSQLパターンに対するテストケースを網羅
+- Crear pruebas unitarias para cada regla de formato
+- Cubrir casos de prueba para patrones SQL complejos

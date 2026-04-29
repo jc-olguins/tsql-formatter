@@ -16,24 +16,24 @@ namespace TSqlFormatter.Extension
     /// This is the class that implements the package exposed by this assembly.
     /// </summary>
     [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
-    [Guid(PackageGuidString)]
+    [Guid(CadenaGuidPaquete)]
     [ProvideAutoLoad(VSConstants.UICONTEXT.ShellInitialized_string, PackageAutoLoadFlags.BackgroundLoad)]
     [ProvideAutoLoad(VSConstants.UICONTEXT.NoSolution_string, PackageAutoLoadFlags.BackgroundLoad)]
-    public sealed class TSqlFormatterPackage : AsyncPackage
+    public sealed class PaqueteTSqlFormateador : AsyncPackage
     {
         /// <summary>
-        /// TSqlFormatterPackage GUID string.
+        /// PaqueteTSqlFormateador GUID string.
         /// </summary>
-        public const string PackageGuidString = "a1b2c3d4-e5f6-7890-abcd-ef1234567890";
+        public const string CadenaGuidPaquete = "a1b2c3d4-e5f6-7890-abcd-ef1234567890";
 
         private DTE2? _dte;
-        private Commands.FormatSqlCommand? _formatCommand;
-        private Commands.SettingsCommand? _settingsCommand;
+        private Commands.ComandoFormatearSql? _comandoFormatear;
+        private Commands.ComandoConfiguracion? _comandoConfiguracion;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="TSqlFormatterPackage"/> class.
+        /// Initializes a new instance of the <see cref="PaqueteTSqlFormateador"/> class.
         /// </summary>
-        public TSqlFormatterPackage()
+        public PaqueteTSqlFormateador()
         {
         }
 
@@ -48,7 +48,7 @@ namespace TSqlFormatter.Extension
 
             try
             {
-                Registrador.Instancia.Informar("TSqlFormatterPackage inicializando...");
+                Registrador.Instancia.Informar("PaqueteTSqlFormateador inicializando...");
 
                 _dte = await GetServiceAsync(typeof(DTE)) as DTE2;
                 if (_dte == null)
@@ -60,11 +60,11 @@ namespace TSqlFormatter.Extension
                 // Inicializar comandos usando CommandBars de DTE
                 await InitializeMenusAsync();
 
-                Registrador.Instancia.Informar("TSqlFormatterPackage inicializado correctamente");
+                Registrador.Instancia.Informar("PaqueteTSqlFormateador inicializado correctamente");
             }
             catch (Exception ex)
             {
-                Registrador.Instancia.Error("Error al inicializar TSqlFormatterPackage", ex);
+                Registrador.Instancia.Error("Error al inicializar PaqueteTSqlFormateador", ex);
             }
         }
 
@@ -88,7 +88,7 @@ namespace TSqlFormatter.Extension
                 // Buscar el menú Herramientas (intentar múltiples nombres para localización)
                 foreach (CommandBarControl control in menuBar.Controls)
                 {
-                    if (control.Caption.Contains("Tools") || control.Caption.Contains("ツール") || control.Caption.Contains("Herramientas"))
+                    if (control.Caption.Contains("Tools") || control.Caption.Contains("Herramientas"))
                     {
                         menuHerramientas = control as CommandBarPopup;
                         break;
@@ -133,8 +133,8 @@ namespace TSqlFormatter.Extension
                 botonConfiguracion.Click += BotonConfiguracion_Click;
 
                 // Inicializar manejadores de comandos
-                _formatCommand = new Commands.FormatSqlCommand(this);
-                _settingsCommand = new Commands.SettingsCommand(this);
+                _comandoFormatear = new Commands.ComandoFormatearSql(this);
+                _comandoConfiguracion = new Commands.ComandoConfiguracion(this);
 
                 Registrador.Instancia.Informar("Menús creados correctamente");
             }
@@ -147,13 +147,13 @@ namespace TSqlFormatter.Extension
         private void BotonFormatear_Click(CommandBarButton ctrl, ref bool cancelDefault)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
-            _formatCommand?.Execute();
+            _comandoFormatear?.Ejecutar();
         }
 
         private void BotonConfiguracion_Click(CommandBarButton ctrl, ref bool cancelDefault)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
-            _settingsCommand?.Execute();
+            _comandoConfiguracion?.Ejecutar();
         }
 
         #endregion

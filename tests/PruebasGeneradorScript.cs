@@ -4,7 +4,7 @@ using Xunit;
 
 namespace TSqlFormatter.Tests
 {
-    public class ScriptGeneratorTests
+    public class PruebasGeneradorScript
     {
         private readonly AnalizadorSql _analizador = new();
 

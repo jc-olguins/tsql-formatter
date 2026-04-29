@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 
 [assembly: AssemblyTitle("T-SQL Formatter")]
-[assembly: AssemblyDescription("SSMS Extension for formatting T-SQL queries")]
+[assembly: AssemblyDescription("Extensión SSMS para formatear consultas T-SQL")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("T-SQL Formatter")]
 [assembly: AssemblyProduct("T-SQL Formatter")]

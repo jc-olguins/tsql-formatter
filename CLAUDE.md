@@ -1,32 +1,32 @@
 # T-SQL Formatter
 
-SSMS 22用のT-SQLフォーマッタープラグイン
+Plugin de T-SQL Formatter para SSMS 22
 
-## コマンド
+## Comandos
 
 ```bash
-# ビルド
+# Compilar
 dotnet build -c Release
 
-# テスト
+# Pruebas
 dotnet test
 
-# SSMSにインストール（管理者権限必要）
+# Instalar en SSMS (requiere permisos de administrador)
 powershell -ExecutionPolicy Bypass -File scripts/install-ssms.ps1
 ```
 
-## コーディング規約
+## Convenciones de código
 
-- C#コーディング規約に従う
-- 応答は日本語
+- Seguir las convenciones de código de C#
+- Responder en español
 
-## 重要ファイル
+## Archivos importantes
 
-| ファイル | 説明 |
-|---------|------|
-| `src/Core/Formatter.cs` | フォーマッター本体 |
-| `src/Core/FormatterSettings.cs` | フォーマット設定 |
-| `src/Core/Rules/FormattingVisitor.cs` | フォーマットルール実装 |
-| `src/Plugin/TSqlFormatterPackage.cs` | SSMSプラグイン |
-| `docs/TODO.md` | 開発タスク一覧 |
-| `docs/SPECIFICATION.md` | 詳細設計仕様書（フォーマットルール、アーキテクチャ等） |
+| Archivo | Descripción |
+|---------|-------------|
+| `src/Core/Formateador.cs` | Formateador principal |
+| `src/Core/ConfiguracionFormateador.cs` | Configuración de formato |
+| `src/Core/Rules/VisitanteFormateado.cs` | Implementación de reglas de formato |
+| `src/Plugin/PaqueteTSqlFormateador.cs` | Plugin de SSMS |
+| `docs/TODO.md` | Lista de tareas de desarrollo |
+| `docs/SPECIFICATION.md` | Especificación de diseño detallada (reglas de formato, arquitectura, etc.) |

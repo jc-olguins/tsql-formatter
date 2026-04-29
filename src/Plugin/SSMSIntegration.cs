@@ -3,12 +3,12 @@ namespace TSqlFormatter.Extension
     /// <summary>
     /// Gestiona la integración con SQL Server Management Studio.
     /// </summary>
-    public class SSMSIntegration
+    public class IntegracionSSMS
     {
         /// <summary>
         /// Inicializa la integración con SSMS.
         /// </summary>
-        public void Initialize()
+        public void Inicializar()
         {
             // TODO: Registrar comandos y atajos de teclado en SSMS
         }

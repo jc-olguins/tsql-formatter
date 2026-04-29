@@ -11,7 +11,7 @@ namespace TSqlFormatter.Extension.Commands
     /// <summary>
     /// Manejador del comando para abrir la ventana de configuración.
     /// </summary>
-    internal sealed class SettingsCommand
+    internal sealed class ComandoConfiguracion
     {
         /// <summary>
         /// ID del comando.
@@ -26,7 +26,7 @@ namespace TSqlFormatter.Extension.Commands
         /// <summary>
         /// Paquete VS que proporciona este comando, no nulo.
         /// </summary>
-        private readonly AsyncPackage _package;
+        private readonly AsyncPackage _paquete;
 
         /// <summary>
         /// Instancia del registrador.
@@ -34,36 +34,36 @@ namespace TSqlFormatter.Extension.Commands
         private readonly Registrador _registrador;
 
         /// <summary>
-        /// Inicializa una nueva instancia de la clase <see cref="SettingsCommand"/>.
+        /// Inicializa una nueva instancia de la clase <see cref="ComandoConfiguracion"/>.
         /// </summary>
-        public SettingsCommand(AsyncPackage package)
+        public ComandoConfiguracion(AsyncPackage package)
         {
-            _package = package ?? throw new ArgumentNullException(nameof(package));
+            _paquete = package ?? throw new ArgumentNullException(nameof(package));
             _registrador = Registrador.Instancia;
-            _registrador.Informar("SettingsCommand inicializado");
+            _registrador.Informar("ComandoConfiguracion inicializado");
         }
 
         /// <summary>
         /// Obtiene la instancia del comando.
         /// </summary>
-        public static SettingsCommand? Instance { get; private set; }
+        public static ComandoConfiguracion? Instancia { get; private set; }
 
         /// <summary>
         /// Obtiene el proveedor de servicios del paquete propietario.
         /// </summary>
-        private IAsyncServiceProvider ServiceProvider => _package;
+        private IAsyncServiceProvider ProveedorServicios => _paquete;
 
         /// <summary>
         /// Ejecuta el comando de configuración.
         /// </summary>
-        public void Execute()
+        public void Ejecutar()
         {
             ThreadHelper.ThrowIfNotOnUIThread();
 
             try
             {
                 _registrador.Depurar("Abriendo ventana de configuración");
-                var ventanaConfiguracion = new SettingsWindow();
+                var ventanaConfiguracion = new VentanaConfiguracion();
                 ventanaConfiguracion.ShowDialog();
                 _registrador.Depurar("Ventana de configuración cerrada");
             }
@@ -71,7 +71,7 @@ namespace TSqlFormatter.Extension.Commands
             {
                 _registrador.Error("Error al abrir la ventana de configuración", ex);
                 VsShellUtilities.ShowMessageBox(
-                    _package,
+                    _paquete,
                     $"No se pudo abrir la pantalla de configuración:\n{ex.Message}\n\nConsulte el archivo de registro para más detalles.",
                     "T-SQL Formatter - Error",
                     OLEMSGICON.OLEMSGICON_CRITICAL,

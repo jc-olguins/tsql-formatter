@@ -3,7 +3,7 @@ using Xunit;
 
 namespace TSqlFormatter.Tests
 {
-    public class FormatterTests
+    public class PruebasFormateador
     {
         #region Pruebas básicas
 

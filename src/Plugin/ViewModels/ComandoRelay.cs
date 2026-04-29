@@ -6,18 +6,18 @@ namespace TSqlFormatter.Extension.ViewModels
     /// <summary>
     /// Implementación de comando que delega su funcionalidad a delegados.
     /// </summary>
-    public class RelayCommand : ICommand
+    public class ComandoRelay : ICommand
     {
         private readonly Action<object?> _ejecutar;
         private readonly Func<object?, bool>? _puedeEjecutar;
 
-        public RelayCommand(Action<object?> ejecutar, Func<object?, bool>? puedeEjecutar = null)
+        public ComandoRelay(Action<object?> ejecutar, Func<object?, bool>? puedeEjecutar = null)
         {
             _ejecutar = ejecutar ?? throw new ArgumentNullException(nameof(ejecutar));
             _puedeEjecutar = puedeEjecutar;
         }
 
-        public RelayCommand(Action ejecutar, Func<bool>? puedeEjecutar = null)
+        public ComandoRelay(Action ejecutar, Func<bool>? puedeEjecutar = null)
             : this(_ => ejecutar(), puedeEjecutar != null ? _ => puedeEjecutar() : null)
         {
         }
@@ -38,7 +38,7 @@ namespace TSqlFormatter.Extension.ViewModels
             _ejecutar(parameter);
         }
 
-        public void RaiseCanExecuteChanged()
+        public void NotificarCambiosPuedeEjecutar()
         {
             CommandManager.InvalidateRequerySuggested();
         }

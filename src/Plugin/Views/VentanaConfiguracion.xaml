@@ -1,16 +1,16 @@
-<Window x:Class="TSqlFormatter.Extension.Views.SettingsWindow"
+<Window x:Class="TSqlFormatter.Extension.Views.VentanaConfiguracion"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:converters="clr-namespace:TSqlFormatter.Extension.Converters"
         xmlns:core="clr-namespace:TSqlFormatter.Core;assembly=TSqlFormatter.Core"
-        Title="T-SQL Formatter Settings"
+        Title="Configuración de T-SQL Formatter"
         Height="700" Width="900"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResizeWithGrip">
 
     <Window.Resources>
-        <converters:EnumBooleanConverter x:Key="EnumBooleanConverter"/>
-        <converters:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+        <converters:ConversorEnumBooleano x:Key="ConversorEnumBooleano"/>
+        <converters:ConversorBooleanInverso x:Key="InverseBooleanConverter"/>
 
         <Style x:Key="GroupBoxStyle" TargetType="GroupBox">
             <Setter Property="Margin" Value="5"/>
@@ -40,39 +40,39 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Left Column: Settings -->
+            <!-- Columna izquierda: Configuración -->
             <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <!-- Preset Selection -->
+                    <!-- Selección de Preset -->
                     <GroupBox Header="Preset" Style="{StaticResource GroupBoxStyle}">
                         <StackPanel Orientation="Horizontal">
-                            <ComboBox ItemsSource="{Binding Presets}"
-                                      SelectedItem="{Binding SelectedPreset}"
+                            <ComboBox ItemsSource="{Binding ListaPresets}"
+                                      SelectedItem="{Binding PresetSeleccionado}"
                                       Width="150" Margin="0,0,10,0"/>
-                            <Button Content="Apply Preset"
-                                    Command="{Binding ApplyPresetCommand}"
+                            <Button Content="Aplicar preset"
+                                    Command="{Binding ComandoAplicarPreset}"
                                     Padding="10,5"/>
-                            <Button Content="Reset to Default"
-                                    Command="{Binding ResetToDefaultCommand}"
+                            <Button Content="Restablecer predeterminado"
+                                    Command="{Binding ComandoRestablecerPredeterminado}"
                                     Padding="10,5" Margin="10,0,0,0"/>
                         </StackPanel>
                     </GroupBox>
 
-                    <!-- Indentation Settings -->
-                    <GroupBox Header="Indentation" Style="{StaticResource GroupBoxStyle}">
+                    <!-- Configuración de Sangría -->
+                    <GroupBox Header="Sangría" Style="{StaticResource GroupBoxStyle}">
                         <StackPanel>
                             <StackPanel Style="{StaticResource SettingRowStyle}">
-                                <RadioButton Content="Use Tabs"
-                                             IsChecked="{Binding UseTab}"
+                                <RadioButton Content="Usar tabulaciones"
+                                             IsChecked="{Binding UsarTabulacion}"
                                              GroupName="Indent"/>
                             </StackPanel>
                             <StackPanel Style="{StaticResource SettingRowStyle}" Orientation="Horizontal">
-                                <RadioButton Content="Use Spaces"
-                                             IsChecked="{Binding UseTab, Converter={StaticResource InverseBooleanConverter}}"
+                                <RadioButton Content="Usar espacios"
+                                             IsChecked="{Binding UsarTabulacion, Converter={StaticResource InverseBooleanConverter}}"
                                              GroupName="Indent"/>
-                                <TextBlock Text="Width:" Margin="20,0,5,0" VerticalAlignment="Center"/>
-                                <ComboBox SelectedItem="{Binding IndentSize}" Width="60"
-                                          IsEnabled="{Binding UseTab, Converter={StaticResource InverseBooleanConverter}}">
+                                <TextBlock Text="Ancho:" Margin="20,0,5,0" VerticalAlignment="Center"/>
+                                <ComboBox SelectedItem="{Binding TamanoSangria}" Width="60"
+                                          IsEnabled="{Binding UsarTabulacion, Converter={StaticResource InverseBooleanConverter}}">
                                     <ComboBox.Items>
                                         <sys:Int32 xmlns:sys="clr-namespace:System;assembly=mscorlib">2</sys:Int32>
                                         <sys:Int32 xmlns:sys="clr-namespace:System;assembly=mscorlib">4</sys:Int32>
@@ -83,63 +83,63 @@
                         </StackPanel>
                     </GroupBox>
 
-                    <!-- Keyword Casing -->
-                    <GroupBox Header="Keyword Casing" Style="{StaticResource GroupBoxStyle}">
+                    <!-- Formato de palabras clave -->
+                    <GroupBox Header="Formato de palabras clave" Style="{StaticResource GroupBoxStyle}">
                         <StackPanel>
-                            <RadioButton Content="UPPERCASE"
-                                         IsChecked="{Binding KeywordCasing, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=Uppercase}"
+                            <RadioButton Content="MAYÚSCULAS"
+                                         IsChecked="{Binding FormatoPalabrasClave, Converter={StaticResource ConversorEnumBooleano}, ConverterParameter=Mayusculas}"
                                          GroupName="KeywordCasing" Margin="0,2"/>
-                            <RadioButton Content="lowercase"
-                                         IsChecked="{Binding KeywordCasing, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=Lowercase}"
+                            <RadioButton Content="minúsculas"
+                                         IsChecked="{Binding FormatoPalabrasClave, Converter={StaticResource ConversorEnumBooleano}, ConverterParameter=Minusculas}"
                                          GroupName="KeywordCasing" Margin="0,2"/>
                             <RadioButton Content="PascalCase"
-                                         IsChecked="{Binding KeywordCasing, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=PascalCase}"
+                                         IsChecked="{Binding FormatoPalabrasClave, Converter={StaticResource ConversorEnumBooleano}, ConverterParameter=PascalCase}"
                                          GroupName="KeywordCasing" Margin="0,2"/>
                         </StackPanel>
                     </GroupBox>
 
-                    <!-- Comma Placement -->
-                    <GroupBox Header="Comma Placement" Style="{StaticResource GroupBoxStyle}">
+                    <!-- Posición de comas -->
+                    <GroupBox Header="Posición de comas" Style="{StaticResource GroupBoxStyle}">
                         <StackPanel>
-                            <RadioButton Content="Before column (, column)"
-                                         IsChecked="{Binding CommaPlacement, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=BeforeColumn}"
+                            <RadioButton Content="Antes de columna (, columna)"
+                                         IsChecked="{Binding PosicionComa, Converter={StaticResource ConversorEnumBooleano}, ConverterParameter=AntesDeColumna}"
                                          GroupName="CommaPlacement" Margin="0,2"/>
-                            <RadioButton Content="After column (column,)"
-                                         IsChecked="{Binding CommaPlacement, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=AfterColumn}"
+                            <RadioButton Content="Después de columna (columna,)"
+                                         IsChecked="{Binding PosicionComa, Converter={StaticResource ConversorEnumBooleano}, ConverterParameter=DespuesDeColumna}"
                                          GroupName="CommaPlacement" Margin="0,2"/>
                         </StackPanel>
                     </GroupBox>
 
-                    <!-- Formatting Options -->
-                    <GroupBox Header="Formatting Options" Style="{StaticResource GroupBoxStyle}">
+                    <!-- Opciones de formato -->
+                    <GroupBox Header="Opciones de formato" Style="{StaticResource GroupBoxStyle}">
                         <StackPanel>
-                            <CheckBox Content="Add spaces around operators (=, &lt;&gt;, AND, OR)"
-                                      IsChecked="{Binding SpaceAroundOperators}" Margin="0,5"/>
-                            <CheckBox Content="Force AS keyword for aliases"
-                                      IsChecked="{Binding ForceAsKeyword}" Margin="0,5"/>
-                            <CheckBox Content="New line per clause (SELECT, FROM, WHERE)"
-                                      IsChecked="{Binding NewLinePerClause}" Margin="0,5"/>
-                            <CheckBox Content="Place JOINs on separate lines"
-                                      IsChecked="{Binding JoinOnSeparateLine}" Margin="0,5"/>
+                            <CheckBox Content="Agregar espacios alrededor de operadores (=, &lt;&gt;, AND, OR)"
+                                      IsChecked="{Binding EspacioAlrededorOperadores}" Margin="0,5"/>
+                            <CheckBox Content="Forzar palabra clave AS en alias"
+                                      IsChecked="{Binding ForzarPalabraAs}" Margin="0,5"/>
+                            <CheckBox Content="Nueva línea por cláusula (SELECT, FROM, WHERE)"
+                                      IsChecked="{Binding NuevaLineaPorClausula}" Margin="0,5"/>
+                            <CheckBox Content="Colocar JOINs en líneas separadas"
+                                      IsChecked="{Binding JoinEnLineaSeparada}" Margin="0,5"/>
                         </StackPanel>
                     </GroupBox>
 
-                    <!-- Application Settings -->
-                    <GroupBox Header="Application" Style="{StaticResource GroupBoxStyle}">
+                    <!-- Aplicación -->
+                    <GroupBox Header="Aplicación" Style="{StaticResource GroupBoxStyle}">
                         <StackPanel>
                             <StackPanel Style="{StaticResource SettingRowStyle}" Orientation="Horizontal">
-                                <TextBlock Text="Shortcut Key:" Style="{StaticResource LabelStyle}"/>
-                                <TextBox Text="{Binding ShortcutKey}" Width="100"/>
+                                <TextBlock Text="Tecla de atajo:" Style="{StaticResource LabelStyle}"/>
+                                <TextBox Text="{Binding TeclaAtajo}" Width="100"/>
                             </StackPanel>
-                            <CheckBox Content="Apply to selection only (when text is selected)"
-                                      IsChecked="{Binding ApplyToSelection}" Margin="0,10,0,0"/>
+                            <CheckBox Content="Aplicar solo a la selección (cuando hay texto seleccionado)"
+                                      IsChecked="{Binding AplicarASeleccion}" Margin="0,10,0,0"/>
                         </StackPanel>
                     </GroupBox>
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- Right Column: Preview -->
-            <GroupBox Grid.Column="1" Header="Preview" Style="{StaticResource GroupBoxStyle}">
+            <!-- Columna derecha: Vista previa -->
+            <GroupBox Grid.Column="1" Header="Vista previa" Style="{StaticResource GroupBoxStyle}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -148,9 +148,9 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Text="Input SQL:" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <TextBlock Grid.Row="0" Text="SQL de entrada:" FontWeight="Bold" Margin="0,0,0,5"/>
                     <TextBox Grid.Row="1"
-                             Text="{Binding PreviewInput, UpdateSourceTrigger=PropertyChanged}"
+                             Text="{Binding EntradaPrevia, UpdateSourceTrigger=PropertyChanged}"
                              AcceptsReturn="True"
                              AcceptsTab="True"
                              TextWrapping="Wrap"
@@ -158,9 +158,9 @@
                              FontFamily="Consolas"
                              FontSize="12"/>
 
-                    <TextBlock Grid.Row="2" Text="Formatted Output:" FontWeight="Bold" Margin="0,10,0,5"/>
+                    <TextBlock Grid.Row="2" Text="Salida formateada:" FontWeight="Bold" Margin="0,10,0,5"/>
                     <TextBox Grid.Row="3"
-                             Text="{Binding PreviewOutput, Mode=OneWay}"
+                             Text="{Binding SalidaPrevia, Mode=OneWay}"
                              IsReadOnly="True"
                              AcceptsReturn="True"
                              TextWrapping="Wrap"
@@ -172,11 +172,11 @@
             </GroupBox>
         </Grid>
 
-        <!-- Bottom: Buttons -->
+        <!-- Inferior: Botones -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
-            <Button Content="Save" Command="{Binding SaveCommand}"
+            <Button Content="Guardar" Command="{Binding ComandoGuardar}"
                     Width="80" Height="30" Margin="0,0,10,0"/>
-            <Button Content="Cancel" Command="{Binding CancelCommand}"
+            <Button Content="Cancelar" Command="{Binding ComandoCancelar}"
                     Width="80" Height="30" IsCancel="True"/>
         </StackPanel>
     </Grid>

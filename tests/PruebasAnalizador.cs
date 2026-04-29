@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace TSqlFormatter.Tests
 {
-    public class ParserTests
+    public class PruebasAnalizador
     {
         private readonly AnalizadorSql _analizador = new();
 
