@@ -52,7 +52,7 @@ namespace TSqlFormatter.Core
         private void InicializarPresetsIntegrados()
         {
             // Preset predeterminado (según la especificación)
-            _presets["Default"] = new ConfiguracionFormateador
+            _presets["Predeterminado"] = new ConfiguracionFormateador
             {
                 UsarTabulacion = true,
                 TamanoSangria = 4,
@@ -65,7 +65,7 @@ namespace TSqlFormatter.Core
             };
 
             // Preset compacto
-            _presets["Compact"] = new ConfiguracionFormateador
+            _presets["Compacto"] = new ConfiguracionFormateador
             {
                 UsarTabulacion = false,
                 TamanoSangria = 2,
