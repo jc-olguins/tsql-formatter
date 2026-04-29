@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 namespace TSqlFormatter.Extension.ViewModels
 {
     /// <summary>
-    /// Base class for ViewModels implementing INotifyPropertyChanged.
+    /// Clase base para ViewModels que implementan INotifyPropertyChanged.
     /// </summary>
     public abstract class ViewModelBase : INotifyPropertyChanged
     {

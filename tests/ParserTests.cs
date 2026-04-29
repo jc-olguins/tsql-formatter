@@ -7,245 +7,245 @@ namespace TSqlFormatter.Tests
 {
     public class ParserTests
     {
-        private readonly SqlParser _parser = new();
+        private readonly AnalizadorSql _analizador = new();
 
-        #region Basic Parsing Tests
+        #region Pruebas básicas de análisis
 
         [Fact]
-        public void Parse_ValidSelectStatement_ReturnsFragment()
+        public void Analizar_SentenciaSelectValida_DevuelveFragmento()
         {
-            // Arrange
+            // Preparar
             var sql = "SELECT id, name FROM users WHERE id = 1";
 
-            // Act
-            var result = _parser.Parse(sql, out var errors);
+            // Actuar
+            var resultado = _analizador.Analizar(sql, out var errores);
 
-            // Assert
-            Assert.NotNull(result);
-            Assert.Empty(errors);
+            // Verificar
+            Assert.NotNull(resultado);
+            Assert.Empty(errores);
         }
 
         [Fact]
-        public void Parse_InvalidSql_ReturnsErrors()
+        public void Analizar_SqlInvalido_DevuelveErrores()
         {
-            // Arrange
+            // Preparar
             var sql = "SELECT FROM WHERE";
 
-            // Act
-            var result = _parser.Parse(sql, out var errors);
+            // Actuar
+            var resultado = _analizador.Analizar(sql, out var errores);
 
-            // Assert
-            Assert.NotEmpty(errors);
+            // Verificar
+            Assert.NotEmpty(errores);
         }
 
         [Fact]
-        public void HasSyntaxErrors_ValidSql_ReturnsFalse()
+        public void TieneErroresSintaxis_SqlValido_DevuelveFalso()
         {
-            // Arrange
+            // Preparar
             var sql = "SELECT * FROM users";
 
-            // Act
-            var result = _parser.HasSyntaxErrors(sql);
+            // Actuar
+            var resultado = _analizador.TieneErroresSintaxis(sql);
 
-            // Assert
-            Assert.False(result);
+            // Verificar
+            Assert.False(resultado);
         }
 
         [Fact]
-        public void HasSyntaxErrors_InvalidSql_ReturnsTrue()
+        public void TieneErroresSintaxis_SqlInvalido_DevuelveVerdadero()
         {
-            // Arrange
+            // Preparar
             var sql = "SELEC * FORM users";
 
-            // Act
-            var result = _parser.HasSyntaxErrors(sql);
+            // Actuar
+            var resultado = _analizador.TieneErroresSintaxis(sql);
 
-            // Assert
-            Assert.True(result);
+            // Verificar
+            Assert.True(resultado);
         }
 
         #endregion
 
-        #region ParseResult Tests
+        #region Pruebas de ResultadoAnalisis
 
         [Fact]
-        public void ParseWithResult_ValidSql_ReturnsSuccessResult()
+        public void AnalizarConResultado_SqlValido_DevuelveResultadoExitoso()
         {
-            // Arrange
+            // Preparar
             var sql = "SELECT id FROM users";
 
-            // Act
-            var result = _parser.ParseWithResult(sql);
+            // Actuar
+            var resultado = _analizador.AnalizarConResultado(sql);
 
-            // Assert
-            Assert.True(result.IsSuccess);
-            Assert.False(result.HasErrors);
-            Assert.NotNull(result.Fragment);
-            Assert.NotNull(result.Script);
-            Assert.Equal(sql, result.OriginalSql);
+            // Verificar
+            Assert.True(resultado.EsExitoso);
+            Assert.False(resultado.TieneErrores);
+            Assert.NotNull(resultado.Fragmento);
+            Assert.NotNull(resultado.Guion);
+            Assert.Equal(sql, resultado.SqlOriginal);
         }
 
         [Fact]
-        public void ParseWithResult_InvalidSql_ReturnsErrorResult()
+        public void AnalizarConResultado_SqlInvalido_DevuelveResultadoConError()
         {
-            // Arrange
+            // Preparar
             var sql = "SELEC * FORM";
 
-            // Act
-            var result = _parser.ParseWithResult(sql);
+            // Actuar
+            var resultado = _analizador.AnalizarConResultado(sql);
 
-            // Assert
-            Assert.False(result.IsSuccess);
-            Assert.True(result.HasErrors);
+            // Verificar
+            Assert.False(resultado.EsExitoso);
+            Assert.True(resultado.TieneErrores);
         }
 
         [Fact]
-        public void ParseWithResult_GetStatements_ReturnsStatements()
+        public void AnalizarConResultado_ObtenerSentencias_DevuelveSentencias()
         {
-            // Arrange
+            // Preparar
             var sql = "SELECT 1; SELECT 2; SELECT 3";
 
-            // Act
-            var result = _parser.ParseWithResult(sql);
-            var statements = result.GetStatements().ToList();
+            // Actuar
+            var resultado = _analizador.AnalizarConResultado(sql);
+            var sentencias = resultado.ObtenerSentencias().ToList();
 
-            // Assert
-            Assert.Equal(3, statements.Count);
+            // Verificar
+            Assert.Equal(3, sentencias.Count);
         }
 
         [Fact]
-        public void ParseWithResult_GetStatementsOfType_ReturnsFilteredStatements()
+        public void AnalizarConResultado_ObtenerSentenciasDeTipo_DevuelveSentenciasFiltradas()
         {
-            // Arrange
+            // Preparar
             var sql = "SELECT 1; INSERT INTO t VALUES (1); SELECT 2";
 
-            // Act
-            var result = _parser.ParseWithResult(sql);
-            var selectStatements = result.GetStatements<SelectStatement>().ToList();
+            // Actuar
+            var resultado = _analizador.AnalizarConResultado(sql);
+            var sentenciasSelect = resultado.ObtenerSentencias<SelectStatement>().ToList();
 
-            // Assert
-            Assert.Equal(2, selectStatements.Count);
+            // Verificar
+            Assert.Equal(2, sentenciasSelect.Count);
         }
 
         #endregion
 
-        #region SqlError Tests
+        #region Pruebas de ErrorSql
 
         [Fact]
-        public void GetSyntaxErrors_ReturnsFormattedErrors()
+        public void ObtenerErroresSintaxis_DevuelveErroresFormateados()
         {
-            // Arrange
+            // Preparar
             var sql = "SELEC * FROM users";
 
-            // Act
-            var errors = _parser.GetSyntaxErrors(sql);
+            // Actuar
+            var errores = _analizador.ObtenerErroresSintaxis(sql);
 
-            // Assert
-            Assert.NotEmpty(errors);
-            var error = errors[0];
-            Assert.True(error.Line > 0);
-            Assert.NotEmpty(error.Message);
+            // Verificar
+            Assert.NotEmpty(errores);
+            var error = errores[0];
+            Assert.True(error.Linea > 0);
+            Assert.NotEmpty(error.Mensaje);
         }
 
         [Fact]
-        public void SqlError_ToString_ReturnsFormattedString()
+        public void ErrorSql_ToString_DevuelveCadenaFormateada()
         {
-            // Arrange
+            // Preparar
             var sql = "SELEC * FROM users";
 
-            // Act
-            var errors = _parser.GetSyntaxErrors(sql);
+            // Actuar
+            var errores = _analizador.ObtenerErroresSintaxis(sql);
 
-            // Assert
-            Assert.NotEmpty(errors);
-            var errorString = errors[0].ToString();
-            Assert.Contains("Line", errorString);
-            Assert.Contains("Column", errorString);
+            // Verificar
+            Assert.NotEmpty(errores);
+            var cadenaError = errores[0].ToString();
+            Assert.Contains("Línea", cadenaError);
+            Assert.Contains("Columna", cadenaError);
         }
 
         #endregion
 
-        #region Complex SQL Tests
+        #region Pruebas de SQL complejo
 
         [Fact]
-        public void Parse_SelectWithJoin_Succeeds()
+        public void Analizar_SelectConJoin_Exitoso()
         {
-            // Arrange
+            // Preparar
             var sql = @"
                 SELECT u.id, u.name, o.order_date
                 FROM users u
                 INNER JOIN orders o ON u.id = o.user_id
                 WHERE u.status = 'active'";
 
-            // Act
-            var result = _parser.ParseWithResult(sql);
+            // Actuar
+            var resultado = _analizador.AnalizarConResultado(sql);
 
-            // Assert
-            Assert.True(result.IsSuccess);
+            // Verificar
+            Assert.True(resultado.EsExitoso);
         }
 
         [Fact]
-        public void Parse_SelectWithSubquery_Succeeds()
+        public void Analizar_SelectConSubconsulta_Exitoso()
         {
-            // Arrange
+            // Preparar
             var sql = @"
                 SELECT *
                 FROM users
                 WHERE id IN (SELECT user_id FROM orders WHERE amount > 100)";
 
-            // Act
-            var result = _parser.ParseWithResult(sql);
+            // Actuar
+            var resultado = _analizador.AnalizarConResultado(sql);
 
-            // Assert
-            Assert.True(result.IsSuccess);
+            // Verificar
+            Assert.True(resultado.EsExitoso);
         }
 
         [Fact]
-        public void Parse_InsertStatement_Succeeds()
+        public void Analizar_SentenciaInsert_Exitoso()
         {
-            // Arrange
+            // Preparar
             var sql = "INSERT INTO users (id, name) VALUES (1, 'test')";
 
-            // Act
-            var result = _parser.ParseWithResult(sql);
+            // Actuar
+            var resultado = _analizador.AnalizarConResultado(sql);
 
-            // Assert
-            Assert.True(result.IsSuccess);
-            Assert.Single(result.GetStatements<InsertStatement>());
+            // Verificar
+            Assert.True(resultado.EsExitoso);
+            Assert.Single(resultado.ObtenerSentencias<InsertStatement>());
         }
 
         [Fact]
-        public void Parse_UpdateStatement_Succeeds()
+        public void Analizar_SentenciaUpdate_Exitoso()
         {
-            // Arrange
+            // Preparar
             var sql = "UPDATE users SET name = 'updated' WHERE id = 1";
 
-            // Act
-            var result = _parser.ParseWithResult(sql);
+            // Actuar
+            var resultado = _analizador.AnalizarConResultado(sql);
 
-            // Assert
-            Assert.True(result.IsSuccess);
-            Assert.Single(result.GetStatements<UpdateStatement>());
+            // Verificar
+            Assert.True(resultado.EsExitoso);
+            Assert.Single(resultado.ObtenerSentencias<UpdateStatement>());
         }
 
         [Fact]
-        public void Parse_DeleteStatement_Succeeds()
+        public void Analizar_SentenciaDelete_Exitoso()
         {
-            // Arrange
+            // Preparar
             var sql = "DELETE FROM users WHERE id = 1";
 
-            // Act
-            var result = _parser.ParseWithResult(sql);
+            // Actuar
+            var resultado = _analizador.AnalizarConResultado(sql);
 
-            // Assert
-            Assert.True(result.IsSuccess);
-            Assert.Single(result.GetStatements<DeleteStatement>());
+            // Verificar
+            Assert.True(resultado.EsExitoso);
+            Assert.Single(resultado.ObtenerSentencias<DeleteStatement>());
         }
 
         [Fact]
-        public void Parse_CreateTable_Succeeds()
+        public void Analizar_CrearTabla_Exitoso()
         {
-            // Arrange
+            // Preparar
             var sql = @"
                 CREATE TABLE users (
                     id INT PRIMARY KEY,
@@ -253,17 +253,17 @@ namespace TSqlFormatter.Tests
                     created_at DATETIME DEFAULT GETDATE()
                 )";
 
-            // Act
-            var result = _parser.ParseWithResult(sql);
+            // Actuar
+            var resultado = _analizador.AnalizarConResultado(sql);
 
-            // Assert
-            Assert.True(result.IsSuccess);
+            // Verificar
+            Assert.True(resultado.EsExitoso);
         }
 
         [Fact]
-        public void Parse_StoredProcedure_Succeeds()
+        public void Analizar_ProcedimientoAlmacenado_Exitoso()
         {
-            // Arrange
+            // Preparar
             var sql = @"
                 CREATE PROCEDURE GetUserById
                     @UserId INT
@@ -272,17 +272,17 @@ namespace TSqlFormatter.Tests
                     SELECT * FROM users WHERE id = @UserId
                 END";
 
-            // Act
-            var result = _parser.ParseWithResult(sql);
+            // Actuar
+            var resultado = _analizador.AnalizarConResultado(sql);
 
-            // Assert
-            Assert.True(result.IsSuccess);
+            // Verificar
+            Assert.True(resultado.EsExitoso);
         }
 
         [Fact]
-        public void Parse_CaseExpression_Succeeds()
+        public void Analizar_ExpresionCase_Exitoso()
         {
-            // Arrange
+            // Preparar
             var sql = @"
                 SELECT
                     id,
@@ -293,44 +293,44 @@ namespace TSqlFormatter.Tests
                     END AS status_text
                 FROM users";
 
-            // Act
-            var result = _parser.ParseWithResult(sql);
+            // Actuar
+            var resultado = _analizador.AnalizarConResultado(sql);
 
-            // Assert
-            Assert.True(result.IsSuccess);
+            // Verificar
+            Assert.True(resultado.EsExitoso);
         }
 
         [Fact]
-        public void Parse_MultipleStatements_Succeeds()
+        public void Analizar_MultipesSentencias_Exitoso()
         {
-            // Arrange
+            // Preparar
             var sql = @"
                 SELECT 1;
                 SELECT 2;
                 SELECT 3;";
 
-            // Act
-            var result = _parser.ParseWithResult(sql);
+            // Actuar
+            var resultado = _analizador.AnalizarConResultado(sql);
 
-            // Assert
-            Assert.True(result.IsSuccess);
-            Assert.Equal(3, result.GetStatements().Count());
+            // Verificar
+            Assert.True(resultado.EsExitoso);
+            Assert.Equal(3, resultado.ObtenerSentencias().Count());
         }
 
         [Fact]
-        public void Parse_SqlWithComments_PreservesComments()
+        public void Analizar_SqlConComentarios_ConservaComentarios()
         {
-            // Arrange
+            // Preparar
             var sql = @"
-                -- This is a comment
-                SELECT id, name /* inline comment */ FROM users
-                -- Another comment";
+                -- Este es un comentario
+                SELECT id, name /* comentario en línea */ FROM users
+                -- Otro comentario";
 
-            // Act
-            var result = _parser.ParseWithResult(sql);
+            // Actuar
+            var resultado = _analizador.AnalizarConResultado(sql);
 
-            // Assert
-            Assert.True(result.IsSuccess);
+            // Verificar
+            Assert.True(resultado.EsExitoso);
         }
 
         #endregion

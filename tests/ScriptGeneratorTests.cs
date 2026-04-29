@@ -6,131 +6,131 @@ namespace TSqlFormatter.Tests
 {
     public class ScriptGeneratorTests
     {
-        private readonly SqlParser _parser = new();
+        private readonly AnalizadorSql _analizador = new();
 
         [Fact]
-        public void Generate_SimpleSelect_ReturnsFormattedSql()
+        public void Generar_SelectSimple_DevuelveSqlFormateado()
         {
-            // Arrange
+            // Preparar
             var sql = "select id,name from users";
-            var parseResult = _parser.ParseWithResult(sql);
-            var generator = new SqlScriptGenerator();
+            var resultadoAnalisis = _analizador.AnalizarConResultado(sql);
+            var generador = new GeneradorScriptSql();
 
-            // Act
-            var result = generator.Generate(parseResult.Fragment!);
+            // Actuar
+            var resultado = generador.Generar(resultadoAnalisis.Fragmento!);
 
-            // Assert
-            Assert.NotNull(result);
-            Assert.Contains("SELECT", result); // Keywords should be uppercase
+            // Verificar
+            Assert.NotNull(resultado);
+            Assert.Contains("SELECT", resultado); // Las palabras clave deben estar en mayúsculas
         }
 
         [Fact]
-        public void Generate_WithSettings_AppliesKeywordCasing()
+        public void Generar_ConConfiguracion_AplicaFormatoPalabrasClave()
         {
-            // Arrange
+            // Preparar
             var sql = "select id from users";
-            var parseResult = _parser.ParseWithResult(sql);
-            var settings = new FormatterSettings { KeywordCasing = KeywordCasing.Uppercase };
-            var generator = new SqlScriptGenerator(settings);
+            var resultadoAnalisis = _analizador.AnalizarConResultado(sql);
+            var configuracion = new ConfiguracionFormateador { FormatoPalabrasClave = FormatoPalabrasClave.Mayusculas };
+            var generador = new GeneradorScriptSql(configuracion);
 
-            // Act
-            var result = generator.Generate(parseResult.Fragment!);
+            // Actuar
+            var resultado = generador.Generar(resultadoAnalisis.Fragmento!);
 
-            // Assert
-            Assert.Contains("SELECT", result);
-            Assert.Contains("FROM", result);
+            // Verificar
+            Assert.Contains("SELECT", resultado);
+            Assert.Contains("FROM", resultado);
         }
 
         [Fact]
-        public void Generate_SelectWithJoin_FormatsCorrectly()
+        public void Generar_SelectConJoin_FormateaCorrectamente()
         {
-            // Arrange
+            // Preparar
             var sql = "select u.id,o.amount from users u inner join orders o on u.id=o.user_id";
-            var parseResult = _parser.ParseWithResult(sql);
-            var settings = new FormatterSettings
+            var resultadoAnalisis = _analizador.AnalizarConResultado(sql);
+            var configuracion = new ConfiguracionFormateador
             {
-                KeywordCasing = KeywordCasing.Uppercase,
-                JoinOnSeparateLine = true,
-                NewLinePerClause = true
+                FormatoPalabrasClave = FormatoPalabrasClave.Mayusculas,
+                JoinEnLineaSeparada = true,
+                NuevaLineaPorClausula = true
             };
-            var generator = new SqlScriptGenerator(settings);
+            var generador = new GeneradorScriptSql(configuracion);
 
-            // Act
-            var result = generator.Generate(parseResult.Fragment!);
+            // Actuar
+            var resultado = generador.Generar(resultadoAnalisis.Fragmento!);
 
-            // Assert
-            Assert.Contains("SELECT", result);
-            Assert.Contains("INNER JOIN", result);
+            // Verificar
+            Assert.Contains("SELECT", resultado);
+            Assert.Contains("INNER JOIN", resultado);
         }
 
         [Fact]
-        public void Generate_InsertStatement_FormatsCorrectly()
+        public void Generar_SentenciaInsert_FormateaCorrectamente()
         {
-            // Arrange
+            // Preparar
             var sql = "insert into users(id,name)values(1,'test')";
-            var parseResult = _parser.ParseWithResult(sql);
-            var generator = new SqlScriptGenerator();
+            var resultadoAnalisis = _analizador.AnalizarConResultado(sql);
+            var generador = new GeneradorScriptSql();
 
-            // Act
-            var result = generator.Generate(parseResult.Fragment!);
+            // Actuar
+            var resultado = generador.Generar(resultadoAnalisis.Fragmento!);
 
-            // Assert
-            Assert.Contains("INSERT", result);
-            Assert.Contains("INTO", result);
-            Assert.Contains("VALUES", result);
+            // Verificar
+            Assert.Contains("INSERT", resultado);
+            Assert.Contains("INTO", resultado);
+            Assert.Contains("VALUES", resultado);
         }
 
         [Fact]
-        public void Generate_UpdateStatement_FormatsCorrectly()
+        public void Generar_SentenciaUpdate_FormateaCorrectamente()
         {
-            // Arrange
+            // Preparar
             var sql = "update users set name='test'where id=1";
-            var parseResult = _parser.ParseWithResult(sql);
-            var generator = new SqlScriptGenerator();
+            var resultadoAnalisis = _analizador.AnalizarConResultado(sql);
+            var generador = new GeneradorScriptSql();
 
-            // Act
-            var result = generator.Generate(parseResult.Fragment!);
+            // Actuar
+            var resultado = generador.Generar(resultadoAnalisis.Fragmento!);
 
-            // Assert
-            Assert.Contains("UPDATE", result);
-            Assert.Contains("SET", result);
-            Assert.Contains("WHERE", result);
+            // Verificar
+            Assert.Contains("UPDATE", resultado);
+            Assert.Contains("SET", resultado);
+            Assert.Contains("WHERE", resultado);
         }
 
         [Fact]
-        public void Generate_DeleteStatement_FormatsCorrectly()
+        public void Generar_SentenciaDelete_FormateaCorrectamente()
         {
-            // Arrange
+            // Preparar
             var sql = "delete from users where id=1";
-            var parseResult = _parser.ParseWithResult(sql);
-            var generator = new SqlScriptGenerator();
+            var resultadoAnalisis = _analizador.AnalizarConResultado(sql);
+            var generador = new GeneradorScriptSql();
 
-            // Act
-            var result = generator.Generate(parseResult.Fragment!);
+            // Actuar
+            var resultado = generador.Generar(resultadoAnalisis.Fragmento!);
 
-            // Assert
-            Assert.Contains("DELETE", result);
-            Assert.Contains("users", result);
-            Assert.Contains("WHERE", result);
+            // Verificar
+            Assert.Contains("DELETE", resultado);
+            Assert.Contains("users", resultado);
+            Assert.Contains("WHERE", resultado);
         }
 
         [Fact]
-        public void Generate_CaseExpression_FormatsCorrectly()
+        public void Generar_ExpresionCase_FormateaCorrectamente()
         {
-            // Arrange
+            // Preparar
             var sql = "select case when status=1 then 'A' else 'B' end from users";
-            var parseResult = _parser.ParseWithResult(sql);
-            var generator = new SqlScriptGenerator();
+            var resultadoAnalisis = _analizador.AnalizarConResultado(sql);
+            var generador = new GeneradorScriptSql();
 
-            // Act
-            var result = generator.Generate(parseResult.Fragment!);
+            // Actuar
+            var resultado = generador.Generar(resultadoAnalisis.Fragmento!);
 
-            // Assert
-            Assert.Contains("CASE", result);
-            Assert.Contains("WHEN", result);
-            Assert.Contains("THEN", result);
-            Assert.Contains("ELSE", result);
-            Assert.Contains("END", result);
+            // Verificar
+            Assert.Contains("CASE", resultado);
+            Assert.Contains("WHEN", resultado);
+            Assert.Contains("THEN", resultado);
+            Assert.Contains("ELSE", resultado);
+            Assert.Contains("END", resultado);
         }
     }
 }

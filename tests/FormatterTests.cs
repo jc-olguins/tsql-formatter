@@ -5,593 +5,593 @@ namespace TSqlFormatter.Tests
 {
     public class FormatterTests
     {
-        #region Basic Tests
+        #region Pruebas básicas
 
         [Fact]
-        public void Format_SimpleSelect_ReturnsFormattedSql()
+        public void Formatear_SelectSimple_DevuelveSqlFormateado()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select id, name from users";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select id, name from users";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.NotNull(result);
-            Assert.Contains("SELECT", result);
-            Assert.Contains("FROM", result);
+            // Verificar
+            Assert.NotNull(resultado);
+            Assert.Contains("SELECT", resultado);
+            Assert.Contains("FROM", resultado);
         }
 
         [Fact]
-        public void Format_InvalidSql_ReturnsOriginal()
+        public void Formatear_SqlInvalido_DevuelveOriginal()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select from where";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select from where";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.Equal(input, result);
+            // Verificar
+            Assert.Equal(entrada, resultado);
         }
 
         [Fact]
-        public void Format_EmptyString_ReturnsEmpty()
+        public void Formatear_CadenaVacia_DevuelveVacia()
         {
-            // Arrange
-            var formatter = new Formatter();
+            // Preparar
+            var formateador = new Formateador();
 
-            // Act
-            var result = formatter.Format("");
+            // Actuar
+            var resultado = formateador.Formatear("");
 
-            // Assert
-            Assert.Equal("", result);
+            // Verificar
+            Assert.Equal("", resultado);
         }
 
         [Fact]
-        public void Format_NullString_ReturnsNull()
+        public void Formatear_CadenaNula_DevuelveNula()
         {
-            // Arrange
-            var formatter = new Formatter();
+            // Preparar
+            var formateador = new Formateador();
 
-            // Act
-            var result = formatter.Format(null!);
+            // Actuar
+            var resultado = formateador.Formatear(null!);
 
-            // Assert
-            Assert.Null(result);
-        }
-
-        #endregion
-
-        #region Keyword Casing Tests
-
-        [Fact]
-        public void Format_WithUppercaseKeywords_FormatsCorrectly()
-        {
-            // Arrange
-            var settings = new FormatterSettings { KeywordCasing = KeywordCasing.Uppercase };
-            var formatter = new Formatter(settings);
-            var input = "select id from users where id = 1";
-
-            // Act
-            var result = formatter.Format(input);
-
-            // Assert
-            Assert.Contains("SELECT", result);
-            Assert.Contains("FROM", result);
-            Assert.Contains("WHERE", result);
-        }
-
-        [Fact]
-        public void Format_WithLowercaseKeywords_FormatsCorrectly()
-        {
-            // Arrange
-            var settings = new FormatterSettings { KeywordCasing = KeywordCasing.Lowercase };
-            var formatter = new Formatter(settings);
-            var input = "SELECT id FROM users WHERE id = 1";
-
-            // Act
-            var result = formatter.Format(input);
-
-            // Assert
-            Assert.Contains("select", result);
-            Assert.Contains("from", result);
-            Assert.Contains("where", result);
+            // Verificar
+            Assert.Null(resultado);
         }
 
         #endregion
 
-        #region Comma Placement Tests
+        #region Pruebas de formato de palabras clave
 
         [Fact]
-        public void Format_WithCommaBeforeColumn_FormatsCorrectly()
+        public void Formatear_ConPalabrasClaveMayusculas_FormateaCorrectamente()
         {
-            // Arrange
-            var settings = new FormatterSettings { CommaPlacement = CommaPlacement.BeforeColumn };
-            var formatter = new Formatter(settings);
-            var input = "select id, name, email from users";
+            // Preparar
+            var configuracion = new ConfiguracionFormateador { FormatoPalabrasClave = FormatoPalabrasClave.Mayusculas };
+            var formateador = new Formateador(configuracion);
+            var entrada = "select id from users where id = 1";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.Contains(", name", result);
-            Assert.Contains(", email", result);
+            // Verificar
+            Assert.Contains("SELECT", resultado);
+            Assert.Contains("FROM", resultado);
+            Assert.Contains("WHERE", resultado);
+        }
+
+        [Fact]
+        public void Formatear_ConPalabrasClaveMinusculas_FormateaCorrectamente()
+        {
+            // Preparar
+            var configuracion = new ConfiguracionFormateador { FormatoPalabrasClave = FormatoPalabrasClave.Minusculas };
+            var formateador = new Formateador(configuracion);
+            var entrada = "SELECT id FROM users WHERE id = 1";
+
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
+
+            // Verificar
+            Assert.Contains("select", resultado);
+            Assert.Contains("from", resultado);
+            Assert.Contains("where", resultado);
         }
 
         #endregion
 
-        #region Operator Spacing Tests
+        #region Pruebas de posición de comas
 
         [Fact]
-        public void Format_WithSpaceAroundOperators_FormatsCorrectly()
+        public void Formatear_ConComaAntesDeColumna_FormateaCorrectamente()
         {
-            // Arrange
-            var settings = new FormatterSettings { SpaceAroundOperators = true };
-            var formatter = new Formatter(settings);
-            var input = "select * from users where id=1";
+            // Preparar
+            var configuracion = new ConfiguracionFormateador { PosicionComa = PosicionComa.AntesDeColumna };
+            var formateador = new Formateador(configuracion);
+            var entrada = "select id, name, email from users";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.Contains("= 1", result);
-        }
-
-        [Fact]
-        public void Format_WithoutSpaceAroundOperators_FormatsCorrectly()
-        {
-            // Arrange
-            var settings = new FormatterSettings { SpaceAroundOperators = false };
-            var formatter = new Formatter(settings);
-            var input = "select * from users where id = 1";
-
-            // Act
-            var result = formatter.Format(input);
-
-            // Assert
-            Assert.Contains("=1", result);
+            // Verificar
+            Assert.Contains(", name", resultado);
+            Assert.Contains(", email", resultado);
         }
 
         #endregion
 
-        #region AS Keyword Tests
+        #region Pruebas de espaciado de operadores
 
         [Fact]
-        public void Format_WithForceAsKeyword_AddsAs()
+        public void Formatear_ConEspacioAlrededorOperadores_FormateaCorrectamente()
         {
-            // Arrange
-            var settings = new FormatterSettings { ForceAsKeyword = true };
-            var formatter = new Formatter(settings);
-            var input = "select id user_id from users u";
+            // Preparar
+            var configuracion = new ConfiguracionFormateador { EspacioAlrededorOperadores = true };
+            var formateador = new Formateador(configuracion);
+            var entrada = "select * from users where id=1";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.Contains("AS user_id", result);
-            Assert.Contains("AS u", result);
+            // Verificar
+            Assert.Contains("= 1", resultado);
+        }
+
+        [Fact]
+        public void Formatear_SinEspacioAlrededorOperadores_FormateaCorrectamente()
+        {
+            // Preparar
+            var configuracion = new ConfiguracionFormateador { EspacioAlrededorOperadores = false };
+            var formateador = new Formateador(configuracion);
+            var entrada = "select * from users where id = 1";
+
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
+
+            // Verificar
+            Assert.Contains("=1", resultado);
         }
 
         #endregion
 
-        #region JOIN Tests
+        #region Pruebas de palabra clave AS
 
         [Fact]
-        public void Format_SelectWithInnerJoin_FormatsCorrectly()
+        public void Formatear_ConForzarPalabraAs_AgregaAs()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select u.id, o.amount from users u inner join orders o on u.id = o.user_id";
+            // Preparar
+            var configuracion = new ConfiguracionFormateador { ForzarPalabraAs = true };
+            var formateador = new Formateador(configuracion);
+            var entrada = "select id user_id from users u";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.Contains("INNER JOIN", result);
-            Assert.Contains("ON", result);
-        }
-
-        [Fact]
-        public void Format_SelectWithLeftJoin_FormatsCorrectly()
-        {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select * from users u left join orders o on u.id = o.user_id";
-
-            // Act
-            var result = formatter.Format(input);
-
-            // Assert
-            Assert.Contains("LEFT JOIN", result);
+            // Verificar
+            Assert.Contains("AS user_id", resultado);
+            Assert.Contains("AS u", resultado);
         }
 
         #endregion
 
-        #region CASE Expression Tests
+        #region Pruebas de JOIN
 
         [Fact]
-        public void Format_SearchedCaseExpression_FormatsCorrectly()
+        public void Formatear_SelectConInnerJoin_FormateaCorrectamente()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select case when status = 1 then 'Active' when status = 2 then 'Inactive' else 'Unknown' end from users";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select u.id, o.amount from users u inner join orders o on u.id = o.user_id";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.Contains("CASE", result);
-            Assert.Contains("WHEN", result);
-            Assert.Contains("THEN", result);
-            Assert.Contains("ELSE", result);
-            Assert.Contains("END", result);
+            // Verificar
+            Assert.Contains("INNER JOIN", resultado);
+            Assert.Contains("ON", resultado);
+        }
+
+        [Fact]
+        public void Formatear_SelectConLeftJoin_FormateaCorrectamente()
+        {
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select * from users u left join orders o on u.id = o.user_id";
+
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
+
+            // Verificar
+            Assert.Contains("LEFT JOIN", resultado);
         }
 
         #endregion
 
-        #region INSERT Tests
+        #region Pruebas de expresión CASE
 
         [Fact]
-        public void Format_InsertStatement_FormatsCorrectly()
+        public void Formatear_ExpresionCaseBuscada_FormateaCorrectamente()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "insert into users (id, name) values (1, 'test')";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select case when status = 1 then 'Active' when status = 2 then 'Inactive' else 'Unknown' end from users";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.Contains("INSERT INTO", result);
-            Assert.Contains("VALUES", result);
+            // Verificar
+            Assert.Contains("CASE", resultado);
+            Assert.Contains("WHEN", resultado);
+            Assert.Contains("THEN", resultado);
+            Assert.Contains("ELSE", resultado);
+            Assert.Contains("END", resultado);
         }
 
         #endregion
 
-        #region UPDATE Tests
+        #region Pruebas de INSERT
 
         [Fact]
-        public void Format_UpdateStatement_FormatsCorrectly()
+        public void Formatear_SentenciaInsert_FormateaCorrectamente()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "update users set name = 'test' where id = 1";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "insert into users (id, name) values (1, 'test')";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.Contains("UPDATE", result);
-            Assert.Contains("SET", result);
-            Assert.Contains("WHERE", result);
+            // Verificar
+            Assert.Contains("INSERT INTO", resultado);
+            Assert.Contains("VALUES", resultado);
         }
 
         #endregion
 
-        #region DELETE Tests
+        #region Pruebas de UPDATE
 
         [Fact]
-        public void Format_DeleteStatement_FormatsCorrectly()
+        public void Formatear_SentenciaUpdate_FormateaCorrectamente()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "delete from users where id = 1";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "update users set name = 'test' where id = 1";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.Contains("DELETE", result);
-            Assert.Contains("WHERE", result);
+            // Verificar
+            Assert.Contains("UPDATE", resultado);
+            Assert.Contains("SET", resultado);
+            Assert.Contains("WHERE", resultado);
         }
 
         #endregion
 
-        #region Subquery Tests
+        #region Pruebas de DELETE
 
         [Fact]
-        public void Format_SelectWithSubquery_FormatsCorrectly()
+        public void Formatear_SentenciaDelete_FormateaCorrectamente()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select * from users where id in (select user_id from orders)";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "delete from users where id = 1";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.Contains("IN", result);
-            Assert.Contains("(", result);
+            // Verificar
+            Assert.Contains("DELETE", resultado);
+            Assert.Contains("WHERE", resultado);
         }
 
         #endregion
 
-        #region FormatWithDetails Tests
+        #region Pruebas de subconsultas
 
         [Fact]
-        public void FormatWithDetails_ValidSql_ReturnsSuccess()
+        public void Formatear_SelectConSubconsulta_FormateaCorrectamente()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select * from users";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select * from users where id in (select user_id from orders)";
 
-            // Act
-            var result = formatter.FormatWithDetails(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.True(result.IsSuccess);
-            Assert.False(result.HasErrors);
-            Assert.NotNull(result.FormattedSql);
-        }
-
-        [Fact]
-        public void FormatWithDetails_InvalidSql_ReturnsErrors()
-        {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select from where";
-
-            // Act
-            var result = formatter.FormatWithDetails(input);
-
-            // Assert
-            Assert.False(result.IsSuccess);
-            Assert.True(result.HasErrors);
-            Assert.NotEmpty(result.Errors);
-        }
-
-        [Fact]
-        public void FormatWithDetails_InvalidSql_ReturnsOriginalSql()
-        {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select from where";
-
-            // Act
-            var result = formatter.FormatWithDetails(input);
-
-            // Assert
-            Assert.Equal(input, result.FormattedSql);
-        }
-
-        [Fact]
-        public void FormatWithDetails_EmptySql_ReturnsSuccess()
-        {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "";
-
-            // Act
-            var result = formatter.FormatWithDetails(input);
-
-            // Assert
-            Assert.True(result.IsSuccess);
-            Assert.False(result.HasErrors);
-        }
-
-        [Fact]
-        public void FormatWithDetails_ErrorMessage_IsUserFriendly()
-        {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select * from";  // incomplete SQL
-
-            // Act
-            var result = formatter.FormatWithDetails(input);
-
-            // Assert
-            Assert.False(result.IsSuccess);
-            Assert.NotNull(result.ErrorMessage);
+            // Verificar
+            Assert.Contains("IN", resultado);
+            Assert.Contains("(", resultado);
         }
 
         #endregion
 
-        #region Boolean Operators Tests
+        #region Pruebas de FormatearConDetalles
 
         [Fact]
-        public void Format_WithAndOperator_FormatsCorrectly()
+        public void FormatearConDetalles_SqlValido_DevuelveExito()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select * from users where status = 1 and type = 2";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select * from users";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.FormatearConDetalles(entrada);
 
-            // Assert
-            Assert.Contains("AND", result);
+            // Verificar
+            Assert.True(resultado.EsExitoso);
+            Assert.False(resultado.TieneErrores);
+            Assert.NotNull(resultado.SqlFormateado);
         }
 
         [Fact]
-        public void Format_WithOrOperator_FormatsCorrectly()
+        public void FormatearConDetalles_SqlInvalido_DevuelveErrores()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select * from users where status = 1 or type = 2";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select from where";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.FormatearConDetalles(entrada);
 
-            // Assert
-            Assert.Contains("OR", result);
+            // Verificar
+            Assert.False(resultado.EsExitoso);
+            Assert.True(resultado.TieneErrores);
+            Assert.NotEmpty(resultado.Errores);
         }
 
         [Fact]
-        public void Format_WithIsNull_FormatsCorrectly()
+        public void FormatearConDetalles_SqlInvalido_DevuelveSqlOriginal()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select * from users where name is null";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select from where";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.FormatearConDetalles(entrada);
 
-            // Assert
-            Assert.Contains("IS NULL", result);
+            // Verificar
+            Assert.Equal(entrada, resultado.SqlFormateado);
         }
 
         [Fact]
-        public void Format_WithIsNotNull_FormatsCorrectly()
+        public void FormatearConDetalles_SqlVacio_DevuelveExito()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select * from users where name is not null";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.FormatearConDetalles(entrada);
 
-            // Assert
-            Assert.Contains("IS NOT NULL", result);
+            // Verificar
+            Assert.True(resultado.EsExitoso);
+            Assert.False(resultado.TieneErrores);
         }
 
         [Fact]
-        public void Format_WithLike_FormatsCorrectly()
+        public void FormatearConDetalles_MensajeError_EsAmigable()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select * from users where name like '%test%'";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select * from";  // SQL incompleto
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.FormatearConDetalles(entrada);
 
-            // Assert
-            Assert.Contains("LIKE", result);
-        }
-
-        #endregion
-
-        #region Function Tests
-
-        [Fact]
-        public void Format_WithFunction_FormatsCorrectly()
-        {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select count(*), sum(amount) from orders";
-
-            // Act
-            var result = formatter.Format(input);
-
-            // Assert
-            Assert.Contains("COUNT", result);
-            Assert.Contains("SUM", result);
+            // Verificar
+            Assert.False(resultado.EsExitoso);
+            Assert.NotNull(resultado.MensajeError);
         }
 
         #endregion
 
-        #region ORDER BY Tests
+        #region Pruebas de operadores booleanos
 
         [Fact]
-        public void Format_SimpleOrderBy_FormatsCorrectly()
+        public void Formatear_ConOperadorAnd_FormateaCorrectamente()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select id, name from users order by name";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select * from users where status = 1 and type = 2";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.Contains("ORDER BY", result);
-            Assert.Contains("name", result);
+            // Verificar
+            Assert.Contains("AND", resultado);
         }
 
         [Fact]
-        public void Format_OrderByDesc_FormatsCorrectly()
+        public void Formatear_ConOperadorOr_FormateaCorrectamente()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select id, name from users order by name desc";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select * from users where status = 1 or type = 2";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.Contains("ORDER BY", result);
-            Assert.Contains("DESC", result);
+            // Verificar
+            Assert.Contains("OR", resultado);
         }
 
         [Fact]
-        public void Format_OrderByAsc_FormatsCorrectly()
+        public void Formatear_ConIsNull_FormateaCorrectamente()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select id, name from users order by name asc";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select * from users where name is null";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.Contains("ORDER BY", result);
-            Assert.Contains("ASC", result);
+            // Verificar
+            Assert.Contains("IS NULL", resultado);
         }
 
         [Fact]
-        public void Format_OrderByMultipleColumns_FormatsCorrectly()
+        public void Formatear_ConIsNotNull_FormateaCorrectamente()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select id, name from users order by name desc, id asc";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select * from users where name is not null";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.Contains("ORDER BY", result);
-            Assert.Contains("DESC", result);
-            Assert.Contains("ASC", result);
+            // Verificar
+            Assert.Contains("IS NOT NULL", resultado);
         }
 
         [Fact]
-        public void Format_OrderByWithJoin_FormatsCorrectly()
+        public void Formatear_ConLike_FormateaCorrectamente()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select u.id, u.name from users u inner join orders o on u.id = o.user_id order by u.name";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select * from users where name like '%test%'";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.Contains("ORDER BY", result);
-            Assert.Contains("INNER JOIN", result);
+            // Verificar
+            Assert.Contains("LIKE", resultado);
+        }
+
+        #endregion
+
+        #region Pruebas de funciones
+
+        [Fact]
+        public void Formatear_ConFuncion_FormateaCorrectamente()
+        {
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select count(*), sum(amount) from orders";
+
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
+
+            // Verificar
+            Assert.Contains("COUNT", resultado);
+            Assert.Contains("SUM", resultado);
+        }
+
+        #endregion
+
+        #region Pruebas de ORDER BY
+
+        [Fact]
+        public void Formatear_OrderBySimple_FormateaCorrectamente()
+        {
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select id, name from users order by name";
+
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
+
+            // Verificar
+            Assert.Contains("ORDER BY", resultado);
+            Assert.Contains("name", resultado);
         }
 
         [Fact]
-        public void Format_OrderByWithoutSortOrder_DoesNotAddAsc()
+        public void Formatear_OrderByDesc_FormateaCorrectamente()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select id from users order by name";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select id, name from users order by name desc";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            Assert.Contains("ORDER BY", result);
-            // ASC should not be added when not explicitly specified
-            Assert.DoesNotContain("ASC", result);
-            Assert.DoesNotContain("DESC", result);
+            // Verificar
+            Assert.Contains("ORDER BY", resultado);
+            Assert.Contains("DESC", resultado);
         }
 
         [Fact]
-        public void Format_OrderByOnNewLine_FormatsCorrectly()
+        public void Formatear_OrderByAsc_FormateaCorrectamente()
         {
-            // Arrange
-            var formatter = new Formatter();
-            var input = "select id from users order by name";
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select id, name from users order by name asc";
 
-            // Act
-            var result = formatter.Format(input);
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
 
-            // Assert
-            // ORDER BY should be on its own line
-            var lines = result.Split('\n');
-            Assert.True(lines.Length > 1);
-            Assert.Contains(lines, line => line.Trim().StartsWith("ORDER BY"));
+            // Verificar
+            Assert.Contains("ORDER BY", resultado);
+            Assert.Contains("ASC", resultado);
+        }
+
+        [Fact]
+        public void Formatear_OrderByMultiplesColumnas_FormateaCorrectamente()
+        {
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select id, name from users order by name desc, id asc";
+
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
+
+            // Verificar
+            Assert.Contains("ORDER BY", resultado);
+            Assert.Contains("DESC", resultado);
+            Assert.Contains("ASC", resultado);
+        }
+
+        [Fact]
+        public void Formatear_OrderByConJoin_FormateaCorrectamente()
+        {
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select u.id, u.name from users u inner join orders o on u.id = o.user_id order by u.name";
+
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
+
+            // Verificar
+            Assert.Contains("ORDER BY", resultado);
+            Assert.Contains("INNER JOIN", resultado);
+        }
+
+        [Fact]
+        public void Formatear_OrderBySinOrdenExplicito_NoAgregaAsc()
+        {
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select id from users order by name";
+
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
+
+            // Verificar
+            Assert.Contains("ORDER BY", resultado);
+            // No se debe agregar ASC cuando no se especifica explícitamente
+            Assert.DoesNotContain("ASC", resultado);
+            Assert.DoesNotContain("DESC", resultado);
+        }
+
+        [Fact]
+        public void Formatear_OrderByEnNuevaLinea_FormateaCorrectamente()
+        {
+            // Preparar
+            var formateador = new Formateador();
+            var entrada = "select id from users order by name";
+
+            // Actuar
+            var resultado = formateador.Formatear(entrada);
+
+            // Verificar
+            // ORDER BY debe estar en su propia línea
+            var lineas = resultado.Split('\n');
+            Assert.True(lineas.Length > 1);
+            Assert.Contains(lineas, linea => linea.Trim().StartsWith("ORDER BY"));
         }
 
         #endregion

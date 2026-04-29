@@ -4,21 +4,21 @@ using System.Windows.Input;
 namespace TSqlFormatter.Extension.ViewModels
 {
     /// <summary>
-    /// A command implementation that relays its functionality to delegates.
+    /// Implementación de comando que delega su funcionalidad a delegados.
     /// </summary>
     public class RelayCommand : ICommand
     {
-        private readonly Action<object?> _execute;
-        private readonly Func<object?, bool>? _canExecute;
+        private readonly Action<object?> _ejecutar;
+        private readonly Func<object?, bool>? _puedeEjecutar;
 
-        public RelayCommand(Action<object?> execute, Func<object?, bool>? canExecute = null)
+        public RelayCommand(Action<object?> ejecutar, Func<object?, bool>? puedeEjecutar = null)
         {
-            _execute = execute ?? throw new ArgumentNullException(nameof(execute));
-            _canExecute = canExecute;
+            _ejecutar = ejecutar ?? throw new ArgumentNullException(nameof(ejecutar));
+            _puedeEjecutar = puedeEjecutar;
         }
 
-        public RelayCommand(Action execute, Func<bool>? canExecute = null)
-            : this(_ => execute(), canExecute != null ? _ => canExecute() : null)
+        public RelayCommand(Action ejecutar, Func<bool>? puedeEjecutar = null)
+            : this(_ => ejecutar(), puedeEjecutar != null ? _ => puedeEjecutar() : null)
         {
         }
 
@@ -30,12 +30,12 @@ namespace TSqlFormatter.Extension.ViewModels
 
         public bool CanExecute(object? parameter)
         {
-            return _canExecute?.Invoke(parameter) ?? true;
+            return _puedeEjecutar?.Invoke(parameter) ?? true;
         }
 
         public void Execute(object? parameter)
         {
-            _execute(parameter);
+            _ejecutar(parameter);
         }
 
         public void RaiseCanExecuteChanged()

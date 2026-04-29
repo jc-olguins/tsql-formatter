@@ -4,191 +4,191 @@ using System.Text;
 namespace TSqlFormatter.Core.Rules
 {
     /// <summary>
-    /// A visitor that traverses the SQL AST and generates formatted output.
+    /// Visitante que recorre el AST SQL y genera la salida formateada.
     /// </summary>
-    public class FormattingVisitor : TSqlFragmentVisitor
+    public class VisitanteFormateado : TSqlFragmentVisitor
     {
-        private readonly StringBuilder _output;
-        private readonly FormatterSettings _settings;
-        private int _indentLevel;
-        private bool _isFirstSelectElement;
+        private readonly StringBuilder _salida;
+        private readonly ConfiguracionFormateador _configuracion;
+        private int _nivelSangria;
+        private bool _esPrimerElementoSelect;
 
-        public FormattingVisitor(FormatterSettings settings)
+        public VisitanteFormateado(ConfiguracionFormateador configuracion)
         {
-            _settings = settings;
-            _output = new StringBuilder();
-            _indentLevel = 0;
+            _configuracion = configuracion;
+            _salida = new StringBuilder();
+            _nivelSangria = 0;
         }
 
         /// <summary>
-        /// Gets the formatted SQL output.
+        /// Obtiene el SQL formateado en la salida.
         /// </summary>
-        public string GetFormattedSql() => _output.ToString().TrimEnd();
+        public string ObtenerSqlFormateado() => _salida.ToString().TrimEnd();
 
-        #region Helper Methods
+        #region Métodos auxiliares
 
-        private void AppendKeyword(string keyword)
+        private void AgregarPalabraClave(string palabraClave)
         {
-            var formatted = _settings.KeywordCasing switch
+            var formateada = _configuracion.FormatoPalabrasClave switch
             {
-                KeywordCasing.Uppercase => keyword.ToUpperInvariant(),
-                KeywordCasing.Lowercase => keyword.ToLowerInvariant(),
-                KeywordCasing.PascalCase => ToPascalCase(keyword),
-                _ => keyword.ToUpperInvariant()
+                FormatoPalabrasClave.Mayusculas => palabraClave.ToUpperInvariant(),
+                FormatoPalabrasClave.Minusculas => palabraClave.ToLowerInvariant(),
+                FormatoPalabrasClave.PascalCase => APascalCase(palabraClave),
+                _ => palabraClave.ToUpperInvariant()
             };
-            _output.Append(formatted);
+            _salida.Append(formateada);
         }
 
-        private void AppendIndent()
+        private void AgregarSangria()
         {
-            for (int i = 0; i < _indentLevel; i++)
+            for (int i = 0; i < _nivelSangria; i++)
             {
-                _output.Append(_settings.UseTab ? "\t" : new string(' ', _settings.IndentSize));
+                _salida.Append(_configuracion.UsarTabulacion ? "\t" : new string(' ', _configuracion.TamanoSangria));
             }
         }
 
-        private void AppendNewLine()
+        private void AgregarNuevaLinea()
         {
-            _output.AppendLine();
+            _salida.AppendLine();
         }
 
-        private void AppendSpace()
+        private void AgregarEspacio()
         {
-            _output.Append(' ');
+            _salida.Append(' ');
         }
 
-        private void AppendComma()
+        private void AgregarComa()
         {
-            _output.Append(',');
+            _salida.Append(',');
         }
 
-        private static string ToPascalCase(string keyword)
+        private static string APascalCase(string palabraClave)
         {
-            if (string.IsNullOrEmpty(keyword)) return keyword;
-            return char.ToUpperInvariant(keyword[0]) + keyword.Substring(1).ToLowerInvariant();
+            if (string.IsNullOrEmpty(palabraClave)) return palabraClave;
+            return char.ToUpperInvariant(palabraClave[0]) + palabraClave.Substring(1).ToLowerInvariant();
         }
 
-        private void IncreaseIndent() => _indentLevel++;
-        private void DecreaseIndent() => _indentLevel = System.Math.Max(0, _indentLevel - 1);
+        private void AumentarSangria() => _nivelSangria++;
+        private void ReducirSangria() => _nivelSangria = System.Math.Max(0, _nivelSangria - 1);
 
         #endregion
 
-        #region Statement Visitors
+        #region Visitantes de sentencias
 
         public override void ExplicitVisit(SelectStatement node)
         {
-            // Handle CTEs if present
+            // Manejar CTEs si están presentes
             if (node.WithCtesAndXmlNamespaces != null)
             {
                 node.WithCtesAndXmlNamespaces.Accept(this);
-                AppendNewLine();
+                AgregarNuevaLinea();
             }
 
-            // Visit the query expression
+            // Visitar la expresión de consulta
             node.QueryExpression?.Accept(this);
 
-            // ORDER BY clause (on QueryExpression)
+            // Cláusula ORDER BY (en QueryExpression)
             if (node.QueryExpression?.OrderByClause != null)
             {
-                AppendNewLine();
-                AppendIndent();
+                AgregarNuevaLinea();
+                AgregarSangria();
                 node.QueryExpression.OrderByClause.Accept(this);
             }
         }
 
         public override void ExplicitVisit(QuerySpecification node)
         {
-            // SELECT keyword
-            AppendKeyword("SELECT");
+            // Palabra clave SELECT
+            AgregarPalabraClave("SELECT");
 
             // DISTINCT/ALL
             if (node.UniqueRowFilter == UniqueRowFilter.Distinct)
             {
-                AppendSpace();
-                AppendKeyword("DISTINCT");
+                AgregarEspacio();
+                AgregarPalabraClave("DISTINCT");
             }
 
-            // TOP clause
+            // Cláusula TOP
             if (node.TopRowFilter != null)
             {
-                AppendSpace();
+                AgregarEspacio();
                 node.TopRowFilter.Accept(this);
             }
 
-            // SELECT elements
-            AppendNewLine();
-            IncreaseIndent();
-            _isFirstSelectElement = true;
-            foreach (var element in node.SelectElements)
+            // Elementos SELECT
+            AgregarNuevaLinea();
+            AumentarSangria();
+            _esPrimerElementoSelect = true;
+            foreach (var elemento in node.SelectElements)
             {
-                if (!_isFirstSelectElement)
+                if (!_esPrimerElementoSelect)
                 {
-                    AppendNewLine();
+                    AgregarNuevaLinea();
                 }
-                AppendIndent();
-                if (!_isFirstSelectElement && _settings.CommaPlacement == CommaPlacement.BeforeColumn)
+                AgregarSangria();
+                if (!_esPrimerElementoSelect && _configuracion.PosicionComa == PosicionComa.AntesDeColumna)
                 {
-                    AppendComma();
-                    AppendSpace();
+                    AgregarComa();
+                    AgregarEspacio();
                 }
-                element.Accept(this);
-                if (!_isFirstSelectElement || node.SelectElements.Count == 1)
+                elemento.Accept(this);
+                if (!_esPrimerElementoSelect || node.SelectElements.Count == 1)
                 {
-                    // Don't add comma after last element
+                    // No agregar coma después del último elemento
                 }
-                else if (_settings.CommaPlacement == CommaPlacement.AfterColumn &&
-                         node.SelectElements.IndexOf(element) < node.SelectElements.Count - 1)
+                else if (_configuracion.PosicionComa == PosicionComa.DespuesDeColumna &&
+                         node.SelectElements.IndexOf(elemento) < node.SelectElements.Count - 1)
                 {
-                    AppendComma();
+                    AgregarComa();
                 }
-                _isFirstSelectElement = false;
+                _esPrimerElementoSelect = false;
             }
-            DecreaseIndent();
+            ReducirSangria();
 
-            // FROM clause
+            // Cláusula FROM
             if (node.FromClause != null)
             {
-                AppendNewLine();
-                AppendIndent();
+                AgregarNuevaLinea();
+                AgregarSangria();
                 node.FromClause.Accept(this);
             }
 
-            // WHERE clause
+            // Cláusula WHERE
             if (node.WhereClause != null)
             {
-                AppendNewLine();
-                AppendIndent();
+                AgregarNuevaLinea();
+                AgregarSangria();
                 node.WhereClause.Accept(this);
             }
 
-            // GROUP BY clause
+            // Cláusula GROUP BY
             if (node.GroupByClause != null)
             {
-                AppendNewLine();
-                AppendIndent();
+                AgregarNuevaLinea();
+                AgregarSangria();
                 node.GroupByClause.Accept(this);
             }
 
-            // HAVING clause
+            // Cláusula HAVING
             if (node.HavingClause != null)
             {
-                AppendNewLine();
-                AppendIndent();
+                AgregarNuevaLinea();
+                AgregarSangria();
                 node.HavingClause.Accept(this);
             }
         }
 
         public override void ExplicitVisit(FromClause node)
         {
-            AppendKeyword("FROM");
-            AppendSpace();
+            AgregarPalabraClave("FROM");
+            AgregarEspacio();
 
             for (int i = 0; i < node.TableReferences.Count; i++)
             {
                 if (i > 0)
                 {
-                    AppendComma();
-                    AppendSpace();
+                    AgregarComa();
+                    AgregarEspacio();
                 }
                 node.TableReferences[i].Accept(this);
             }
@@ -196,21 +196,21 @@ namespace TSqlFormatter.Core.Rules
 
         public override void ExplicitVisit(WhereClause node)
         {
-            AppendKeyword("WHERE");
-            AppendSpace();
+            AgregarPalabraClave("WHERE");
+            AgregarEspacio();
             node.SearchCondition?.Accept(this);
         }
 
         public override void ExplicitVisit(GroupByClause node)
         {
-            AppendKeyword("GROUP BY");
-            AppendSpace();
+            AgregarPalabraClave("GROUP BY");
+            AgregarEspacio();
             for (int i = 0; i < node.GroupingSpecifications.Count; i++)
             {
                 if (i > 0)
                 {
-                    AppendComma();
-                    AppendSpace();
+                    AgregarComa();
+                    AgregarEspacio();
                 }
                 node.GroupingSpecifications[i].Accept(this);
             }
@@ -218,21 +218,21 @@ namespace TSqlFormatter.Core.Rules
 
         public override void ExplicitVisit(HavingClause node)
         {
-            AppendKeyword("HAVING");
-            AppendSpace();
+            AgregarPalabraClave("HAVING");
+            AgregarEspacio();
             node.SearchCondition?.Accept(this);
         }
 
         public override void ExplicitVisit(OrderByClause node)
         {
-            AppendKeyword("ORDER BY");
-            AppendSpace();
+            AgregarPalabraClave("ORDER BY");
+            AgregarEspacio();
             for (int i = 0; i < node.OrderByElements.Count; i++)
             {
                 if (i > 0)
                 {
-                    AppendComma();
-                    AppendSpace();
+                    AgregarComa();
+                    AgregarEspacio();
                 }
                 node.OrderByElements[i].Accept(this);
             }
@@ -240,7 +240,7 @@ namespace TSqlFormatter.Core.Rules
 
         #endregion
 
-        #region Table Reference Visitors
+        #region Visitantes de referencias de tabla
 
         public override void ExplicitVisit(NamedTableReference node)
         {
@@ -248,24 +248,24 @@ namespace TSqlFormatter.Core.Rules
 
             if (node.Alias != null)
             {
-                AppendSpace();
-                if (_settings.ForceAsKeyword)
+                AgregarEspacio();
+                if (_configuracion.ForzarPalabraAs)
                 {
-                    AppendKeyword("AS");
-                    AppendSpace();
+                    AgregarPalabraClave("AS");
+                    AgregarEspacio();
                 }
-                _output.Append(node.Alias.Value);
+                _salida.Append(node.Alias.Value);
             }
         }
 
         public override void ExplicitVisit(QualifiedJoin node)
         {
-            // First table
+            // Primera tabla
             node.FirstTableReference?.Accept(this);
 
-            // JOIN keyword
-            AppendNewLine();
-            var joinType = node.QualifiedJoinType switch
+            // Palabra clave JOIN
+            AgregarNuevaLinea();
+            var tipoJoin = node.QualifiedJoinType switch
             {
                 QualifiedJoinType.Inner => "INNER JOIN",
                 QualifiedJoinType.LeftOuter => "LEFT JOIN",
@@ -273,28 +273,28 @@ namespace TSqlFormatter.Core.Rules
                 QualifiedJoinType.FullOuter => "FULL JOIN",
                 _ => "JOIN"
             };
-            AppendKeyword(joinType);
-            AppendSpace();
+            AgregarPalabraClave(tipoJoin);
+            AgregarEspacio();
 
-            // Second table
+            // Segunda tabla
             node.SecondTableReference?.Accept(this);
 
-            // ON clause
+            // Cláusula ON
             if (node.SearchCondition != null)
             {
-                AppendNewLine();
-                IncreaseIndent();
-                AppendIndent();
-                AppendKeyword("ON");
-                AppendSpace();
+                AgregarNuevaLinea();
+                AumentarSangria();
+                AgregarSangria();
+                AgregarPalabraClave("ON");
+                AgregarEspacio();
                 node.SearchCondition.Accept(this);
-                DecreaseIndent();
+                ReducirSangria();
             }
         }
 
         #endregion
 
-        #region Expression Visitors
+        #region Visitantes de expresiones
 
         public override void ExplicitVisit(SelectScalarExpression node)
         {
@@ -302,13 +302,13 @@ namespace TSqlFormatter.Core.Rules
 
             if (node.ColumnName != null)
             {
-                AppendSpace();
-                if (_settings.ForceAsKeyword)
+                AgregarEspacio();
+                if (_configuracion.ForzarPalabraAs)
                 {
-                    AppendKeyword("AS");
-                    AppendSpace();
+                    AgregarPalabraClave("AS");
+                    AgregarEspacio();
                 }
-                _output.Append(node.ColumnName.Value);
+                _salida.Append(node.ColumnName.Value);
             }
         }
 
@@ -317,9 +317,9 @@ namespace TSqlFormatter.Core.Rules
             if (node.Qualifier != null)
             {
                 node.Qualifier.Accept(this);
-                _output.Append('.');
+                _salida.Append('.');
             }
-            _output.Append('*');
+            _salida.Append('*');
         }
 
         public override void ExplicitVisit(ColumnReferenceExpression node)
@@ -331,23 +331,23 @@ namespace TSqlFormatter.Core.Rules
         {
             for (int i = 0; i < node.Identifiers.Count; i++)
             {
-                if (i > 0) _output.Append('.');
-                var identifier = node.Identifiers[i];
-                if (identifier.QuoteType == QuoteType.SquareBracket)
+                if (i > 0) _salida.Append('.');
+                var identificador = node.Identifiers[i];
+                if (identificador.QuoteType == QuoteType.SquareBracket)
                 {
-                    _output.Append('[');
-                    _output.Append(identifier.Value);
-                    _output.Append(']');
+                    _salida.Append('[');
+                    _salida.Append(identificador.Value);
+                    _salida.Append(']');
                 }
-                else if (identifier.QuoteType == QuoteType.DoubleQuote)
+                else if (identificador.QuoteType == QuoteType.DoubleQuote)
                 {
-                    _output.Append('"');
-                    _output.Append(identifier.Value);
-                    _output.Append('"');
+                    _salida.Append('"');
+                    _salida.Append(identificador.Value);
+                    _salida.Append('"');
                 }
                 else
                 {
-                    _output.Append(identifier.Value);
+                    _salida.Append(identificador.Value);
                 }
             }
         }
@@ -356,58 +356,58 @@ namespace TSqlFormatter.Core.Rules
         {
             if (node.ServerIdentifier != null)
             {
-                _output.Append(node.ServerIdentifier.Value);
-                _output.Append('.');
+                _salida.Append(node.ServerIdentifier.Value);
+                _salida.Append('.');
             }
             if (node.DatabaseIdentifier != null)
             {
-                _output.Append(node.DatabaseIdentifier.Value);
-                _output.Append('.');
+                _salida.Append(node.DatabaseIdentifier.Value);
+                _salida.Append('.');
             }
             if (node.SchemaIdentifier != null)
             {
-                _output.Append(node.SchemaIdentifier.Value);
-                _output.Append('.');
+                _salida.Append(node.SchemaIdentifier.Value);
+                _salida.Append('.');
             }
             if (node.BaseIdentifier != null)
             {
-                _output.Append(node.BaseIdentifier.Value);
+                _salida.Append(node.BaseIdentifier.Value);
             }
         }
 
         public override void ExplicitVisit(IntegerLiteral node)
         {
-            _output.Append(node.Value);
+            _salida.Append(node.Value);
         }
 
         public override void ExplicitVisit(StringLiteral node)
         {
-            _output.Append('\'');
-            _output.Append(node.Value.Replace("'", "''"));
-            _output.Append('\'');
+            _salida.Append('\'');
+            _salida.Append(node.Value.Replace("'", "''"));
+            _salida.Append('\'');
         }
 
         public override void ExplicitVisit(NumericLiteral node)
         {
-            _output.Append(node.Value);
+            _salida.Append(node.Value);
         }
 
         public override void ExplicitVisit(NullLiteral node)
         {
-            AppendKeyword("NULL");
+            AgregarPalabraClave("NULL");
         }
 
         #endregion
 
-        #region Comparison and Boolean Visitors
+        #region Visitantes de comparación y booleanos
 
         public override void ExplicitVisit(BooleanComparisonExpression node)
         {
             node.FirstExpression?.Accept(this);
 
-            if (_settings.SpaceAroundOperators) AppendSpace();
+            if (_configuracion.EspacioAlrededorOperadores) AgregarEspacio();
 
-            var op = node.ComparisonType switch
+            var operador = node.ComparisonType switch
             {
                 BooleanComparisonType.Equals => "=",
                 BooleanComparisonType.NotEqualToBrackets => "<>",
@@ -418,9 +418,9 @@ namespace TSqlFormatter.Core.Rules
                 BooleanComparisonType.GreaterThanOrEqualTo => ">=",
                 _ => "="
             };
-            _output.Append(op);
+            _salida.Append(operador);
 
-            if (_settings.SpaceAroundOperators) AppendSpace();
+            if (_configuracion.EspacioAlrededorOperadores) AgregarEspacio();
 
             node.SecondExpression?.Accept(this);
         }
@@ -429,238 +429,238 @@ namespace TSqlFormatter.Core.Rules
         {
             node.FirstExpression?.Accept(this);
 
-            AppendNewLine();
-            IncreaseIndent();
-            AppendIndent();
+            AgregarNuevaLinea();
+            AumentarSangria();
+            AgregarSangria();
 
-            var op = node.BinaryExpressionType switch
+            var operador = node.BinaryExpressionType switch
             {
                 BooleanBinaryExpressionType.And => "AND",
                 BooleanBinaryExpressionType.Or => "OR",
                 _ => "AND"
             };
-            AppendKeyword(op);
-            AppendSpace();
+            AgregarPalabraClave(operador);
+            AgregarEspacio();
 
-            DecreaseIndent();
+            ReducirSangria();
 
             node.SecondExpression?.Accept(this);
         }
 
         public override void ExplicitVisit(BooleanParenthesisExpression node)
         {
-            _output.Append('(');
+            _salida.Append('(');
             node.Expression?.Accept(this);
-            _output.Append(')');
+            _salida.Append(')');
         }
 
         public override void ExplicitVisit(BooleanIsNullExpression node)
         {
             node.Expression?.Accept(this);
-            AppendSpace();
-            AppendKeyword("IS");
+            AgregarEspacio();
+            AgregarPalabraClave("IS");
             if (node.IsNot)
             {
-                AppendSpace();
-                AppendKeyword("NOT");
+                AgregarEspacio();
+                AgregarPalabraClave("NOT");
             }
-            AppendSpace();
-            AppendKeyword("NULL");
+            AgregarEspacio();
+            AgregarPalabraClave("NULL");
         }
 
         public override void ExplicitVisit(InPredicate node)
         {
             node.Expression?.Accept(this);
-            AppendSpace();
+            AgregarEspacio();
             if (node.NotDefined)
             {
-                AppendKeyword("NOT");
-                AppendSpace();
+                AgregarPalabraClave("NOT");
+                AgregarEspacio();
             }
-            AppendKeyword("IN");
-            AppendSpace();
+            AgregarPalabraClave("IN");
+            AgregarEspacio();
 
             if (node.Subquery != null)
             {
-                // ScalarSubquery already handles its own parentheses
+                // ScalarSubquery ya maneja sus propios paréntesis
                 node.Subquery.Accept(this);
             }
             else
             {
-                _output.Append('(');
+                _salida.Append('(');
                 for (int i = 0; i < node.Values.Count; i++)
                 {
                     if (i > 0)
                     {
-                        AppendComma();
-                        AppendSpace();
+                        AgregarComa();
+                        AgregarEspacio();
                     }
                     node.Values[i].Accept(this);
                 }
-                _output.Append(')');
+                _salida.Append(')');
             }
         }
 
         public override void ExplicitVisit(LikePredicate node)
         {
             node.FirstExpression?.Accept(this);
-            AppendSpace();
+            AgregarEspacio();
             if (node.NotDefined)
             {
-                AppendKeyword("NOT");
-                AppendSpace();
+                AgregarPalabraClave("NOT");
+                AgregarEspacio();
             }
-            AppendKeyword("LIKE");
-            AppendSpace();
+            AgregarPalabraClave("LIKE");
+            AgregarEspacio();
             node.SecondExpression?.Accept(this);
         }
 
         public override void ExplicitVisit(BooleanTernaryExpression node)
         {
             node.FirstExpression?.Accept(this);
-            AppendSpace();
+            AgregarEspacio();
             if (node.TernaryExpressionType == BooleanTernaryExpressionType.NotBetween)
             {
-                AppendKeyword("NOT");
-                AppendSpace();
+                AgregarPalabraClave("NOT");
+                AgregarEspacio();
             }
-            AppendKeyword("BETWEEN");
-            AppendSpace();
+            AgregarPalabraClave("BETWEEN");
+            AgregarEspacio();
             node.SecondExpression?.Accept(this);
-            AppendSpace();
-            AppendKeyword("AND");
-            AppendSpace();
+            AgregarEspacio();
+            AgregarPalabraClave("AND");
+            AgregarEspacio();
             node.ThirdExpression?.Accept(this);
         }
 
         #endregion
 
-        #region CASE Expression
+        #region Expresión CASE
 
         public override void ExplicitVisit(SearchedCaseExpression node)
         {
-            AppendKeyword("CASE");
-            IncreaseIndent();
+            AgregarPalabraClave("CASE");
+            AumentarSangria();
 
-            foreach (var whenClause in node.WhenClauses)
+            foreach (var clausulaWhen in node.WhenClauses)
             {
-                AppendNewLine();
-                AppendIndent();
-                whenClause.Accept(this);
+                AgregarNuevaLinea();
+                AgregarSangria();
+                clausulaWhen.Accept(this);
             }
 
             if (node.ElseExpression != null)
             {
-                AppendNewLine();
-                AppendIndent();
-                AppendKeyword("ELSE");
-                AppendSpace();
+                AgregarNuevaLinea();
+                AgregarSangria();
+                AgregarPalabraClave("ELSE");
+                AgregarEspacio();
                 node.ElseExpression.Accept(this);
             }
 
-            DecreaseIndent();
-            AppendNewLine();
-            AppendIndent();
-            AppendKeyword("END");
+            ReducirSangria();
+            AgregarNuevaLinea();
+            AgregarSangria();
+            AgregarPalabraClave("END");
         }
 
         public override void ExplicitVisit(SimpleCaseExpression node)
         {
-            AppendKeyword("CASE");
-            AppendSpace();
+            AgregarPalabraClave("CASE");
+            AgregarEspacio();
             node.InputExpression?.Accept(this);
-            IncreaseIndent();
+            AumentarSangria();
 
-            foreach (var whenClause in node.WhenClauses)
+            foreach (var clausulaWhen in node.WhenClauses)
             {
-                AppendNewLine();
-                AppendIndent();
-                whenClause.Accept(this);
+                AgregarNuevaLinea();
+                AgregarSangria();
+                clausulaWhen.Accept(this);
             }
 
             if (node.ElseExpression != null)
             {
-                AppendNewLine();
-                AppendIndent();
-                AppendKeyword("ELSE");
-                AppendSpace();
+                AgregarNuevaLinea();
+                AgregarSangria();
+                AgregarPalabraClave("ELSE");
+                AgregarEspacio();
                 node.ElseExpression.Accept(this);
             }
 
-            DecreaseIndent();
-            AppendNewLine();
-            AppendIndent();
-            AppendKeyword("END");
+            ReducirSangria();
+            AgregarNuevaLinea();
+            AgregarSangria();
+            AgregarPalabraClave("END");
         }
 
         public override void ExplicitVisit(SearchedWhenClause node)
         {
-            AppendKeyword("WHEN");
-            AppendSpace();
+            AgregarPalabraClave("WHEN");
+            AgregarEspacio();
             node.WhenExpression?.Accept(this);
-            AppendSpace();
-            AppendKeyword("THEN");
-            AppendSpace();
+            AgregarEspacio();
+            AgregarPalabraClave("THEN");
+            AgregarEspacio();
             node.ThenExpression?.Accept(this);
         }
 
         public override void ExplicitVisit(SimpleWhenClause node)
         {
-            AppendKeyword("WHEN");
-            AppendSpace();
+            AgregarPalabraClave("WHEN");
+            AgregarEspacio();
             node.WhenExpression?.Accept(this);
-            AppendSpace();
-            AppendKeyword("THEN");
-            AppendSpace();
+            AgregarEspacio();
+            AgregarPalabraClave("THEN");
+            AgregarEspacio();
             node.ThenExpression?.Accept(this);
         }
 
         #endregion
 
-        #region Function Calls
+        #region Llamadas a funciones
 
         public override void ExplicitVisit(FunctionCall node)
         {
-            _output.Append(node.FunctionName.Value.ToUpperInvariant());
-            _output.Append('(');
+            _salida.Append(node.FunctionName.Value.ToUpperInvariant());
+            _salida.Append('(');
 
             for (int i = 0; i < node.Parameters.Count; i++)
             {
                 if (i > 0)
                 {
-                    AppendComma();
-                    AppendSpace();
+                    AgregarComa();
+                    AgregarEspacio();
                 }
                 node.Parameters[i].Accept(this);
             }
 
-            _output.Append(')');
+            _salida.Append(')');
         }
 
         public override void ExplicitVisit(ScalarSubquery node)
         {
-            _output.Append('(');
-            AppendNewLine();
-            IncreaseIndent();
-            AppendIndent();
+            _salida.Append('(');
+            AgregarNuevaLinea();
+            AumentarSangria();
+            AgregarSangria();
             node.QueryExpression?.Accept(this);
-            DecreaseIndent();
-            AppendNewLine();
-            AppendIndent();
-            _output.Append(')');
+            ReducirSangria();
+            AgregarNuevaLinea();
+            AgregarSangria();
+            _salida.Append(')');
         }
 
         #endregion
 
-        #region Arithmetic Expressions
+        #region Expresiones aritméticas
 
         public override void ExplicitVisit(BinaryExpression node)
         {
             node.FirstExpression?.Accept(this);
 
-            if (_settings.SpaceAroundOperators) AppendSpace();
+            if (_configuracion.EspacioAlrededorOperadores) AgregarEspacio();
 
-            var op = node.BinaryExpressionType switch
+            var operador = node.BinaryExpressionType switch
             {
                 BinaryExpressionType.Add => "+",
                 BinaryExpressionType.Subtract => "-",
@@ -669,43 +669,43 @@ namespace TSqlFormatter.Core.Rules
                 BinaryExpressionType.Modulo => "%",
                 _ => "+"
             };
-            _output.Append(op);
+            _salida.Append(operador);
 
-            if (_settings.SpaceAroundOperators) AppendSpace();
+            if (_configuracion.EspacioAlrededorOperadores) AgregarEspacio();
 
             node.SecondExpression?.Accept(this);
         }
 
         public override void ExplicitVisit(ParenthesisExpression node)
         {
-            _output.Append('(');
+            _salida.Append('(');
             node.Expression?.Accept(this);
-            _output.Append(')');
+            _salida.Append(')');
         }
 
         #endregion
 
-        #region TOP Clause
+        #region Cláusula TOP
 
         public override void ExplicitVisit(TopRowFilter node)
         {
-            AppendKeyword("TOP");
-            AppendSpace();
+            AgregarPalabraClave("TOP");
+            AgregarEspacio();
             if (node.WithTies)
             {
-                _output.Append('(');
+                _salida.Append('(');
             }
             node.Expression?.Accept(this);
             if (node.WithTies)
             {
-                _output.Append(')');
-                AppendSpace();
-                AppendKeyword("WITH TIES");
+                _salida.Append(')');
+                AgregarEspacio();
+                AgregarPalabraClave("WITH TIES");
             }
             if (node.Percent)
             {
-                AppendSpace();
-                AppendKeyword("PERCENT");
+                AgregarEspacio();
+                AgregarPalabraClave("PERCENT");
             }
         }
 
@@ -718,19 +718,19 @@ namespace TSqlFormatter.Core.Rules
             node.Expression?.Accept(this);
             if (node.SortOrder == SortOrder.Descending)
             {
-                AppendSpace();
-                AppendKeyword("DESC");
+                AgregarEspacio();
+                AgregarPalabraClave("DESC");
             }
             else if (node.SortOrder == SortOrder.Ascending)
             {
-                AppendSpace();
-                AppendKeyword("ASC");
+                AgregarEspacio();
+                AgregarPalabraClave("ASC");
             }
         }
 
         #endregion
 
-        #region Grouping
+        #region Agrupación
 
         public override void ExplicitVisit(ExpressionGroupingSpecification node)
         {
@@ -739,79 +739,79 @@ namespace TSqlFormatter.Core.Rules
 
         #endregion
 
-        #region INSERT Statement
+        #region Sentencia INSERT
 
         public override void ExplicitVisit(InsertStatement node)
         {
-            AppendKeyword("INSERT INTO");
-            AppendSpace();
+            AgregarPalabraClave("INSERT INTO");
+            AgregarEspacio();
             node.InsertSpecification?.Target?.Accept(this);
 
-            // Column list
+            // Lista de columnas
             if (node.InsertSpecification?.Columns?.Count > 0)
             {
-                AppendSpace();
-                _output.Append('(');
-                AppendNewLine();
-                IncreaseIndent();
+                AgregarEspacio();
+                _salida.Append('(');
+                AgregarNuevaLinea();
+                AumentarSangria();
 
                 for (int i = 0; i < node.InsertSpecification.Columns.Count; i++)
                 {
-                    AppendIndent();
-                    if (i > 0 && _settings.CommaPlacement == CommaPlacement.BeforeColumn)
+                    AgregarSangria();
+                    if (i > 0 && _configuracion.PosicionComa == PosicionComa.AntesDeColumna)
                     {
-                        AppendComma();
-                        AppendSpace();
+                        AgregarComa();
+                        AgregarEspacio();
                     }
                     node.InsertSpecification.Columns[i].Accept(this);
-                    if (_settings.CommaPlacement == CommaPlacement.AfterColumn &&
+                    if (_configuracion.PosicionComa == PosicionComa.DespuesDeColumna &&
                         i < node.InsertSpecification.Columns.Count - 1)
                     {
-                        AppendComma();
+                        AgregarComa();
                     }
-                    AppendNewLine();
+                    AgregarNuevaLinea();
                 }
 
-                DecreaseIndent();
-                AppendIndent();
-                _output.Append(')');
+                ReducirSangria();
+                AgregarSangria();
+                _salida.Append(')');
             }
 
-            // VALUES or SELECT
+            // VALUES o SELECT
             if (node.InsertSpecification?.InsertSource != null)
             {
-                AppendNewLine();
+                AgregarNuevaLinea();
                 node.InsertSpecification.InsertSource.Accept(this);
             }
         }
 
         public override void ExplicitVisit(ValuesInsertSource node)
         {
-            AppendKeyword("VALUES");
-            for (int rowIndex = 0; rowIndex < node.RowValues.Count; rowIndex++)
+            AgregarPalabraClave("VALUES");
+            for (int indiceFila = 0; indiceFila < node.RowValues.Count; indiceFila++)
             {
-                if (rowIndex > 0)
+                if (indiceFila > 0)
                 {
-                    AppendComma();
+                    AgregarComa();
                 }
-                AppendNewLine();
-                IncreaseIndent();
-                AppendIndent();
-                _output.Append('(');
+                AgregarNuevaLinea();
+                AumentarSangria();
+                AgregarSangria();
+                _salida.Append('(');
 
-                var row = node.RowValues[rowIndex];
-                for (int i = 0; i < row.ColumnValues.Count; i++)
+                var fila = node.RowValues[indiceFila];
+                for (int i = 0; i < fila.ColumnValues.Count; i++)
                 {
                     if (i > 0)
                     {
-                        AppendComma();
-                        AppendSpace();
+                        AgregarComa();
+                        AgregarEspacio();
                     }
-                    row.ColumnValues[i].Accept(this);
+                    fila.ColumnValues[i].Accept(this);
                 }
 
-                _output.Append(')');
-                DecreaseIndent();
+                _salida.Append(')');
+                ReducirSangria();
             }
         }
 
@@ -822,50 +822,50 @@ namespace TSqlFormatter.Core.Rules
 
         #endregion
 
-        #region UPDATE Statement
+        #region Sentencia UPDATE
 
         public override void ExplicitVisit(UpdateStatement node)
         {
-            AppendKeyword("UPDATE");
-            AppendSpace();
+            AgregarPalabraClave("UPDATE");
+            AgregarEspacio();
             node.UpdateSpecification?.Target?.Accept(this);
 
-            // SET clause
+            // Cláusula SET
             if (node.UpdateSpecification?.SetClauses?.Count > 0)
             {
-                AppendNewLine();
-                AppendKeyword("SET");
-                AppendNewLine();
-                IncreaseIndent();
+                AgregarNuevaLinea();
+                AgregarPalabraClave("SET");
+                AgregarNuevaLinea();
+                AumentarSangria();
 
                 for (int i = 0; i < node.UpdateSpecification.SetClauses.Count; i++)
                 {
-                    AppendIndent();
-                    if (i > 0 && _settings.CommaPlacement == CommaPlacement.BeforeColumn)
+                    AgregarSangria();
+                    if (i > 0 && _configuracion.PosicionComa == PosicionComa.AntesDeColumna)
                     {
-                        AppendComma();
-                        AppendSpace();
+                        AgregarComa();
+                        AgregarEspacio();
                     }
                     node.UpdateSpecification.SetClauses[i].Accept(this);
-                    if (_settings.CommaPlacement == CommaPlacement.AfterColumn &&
+                    if (_configuracion.PosicionComa == PosicionComa.DespuesDeColumna &&
                         i < node.UpdateSpecification.SetClauses.Count - 1)
                     {
-                        AppendComma();
+                        AgregarComa();
                     }
-                    AppendNewLine();
+                    AgregarNuevaLinea();
                 }
 
-                DecreaseIndent();
+                ReducirSangria();
             }
 
-            // FROM clause
+            // Cláusula FROM
             if (node.UpdateSpecification?.FromClause != null)
             {
                 node.UpdateSpecification.FromClause.Accept(this);
-                AppendNewLine();
+                AgregarNuevaLinea();
             }
 
-            // WHERE clause
+            // Cláusula WHERE
             if (node.UpdateSpecification?.WhereClause != null)
             {
                 node.UpdateSpecification.WhereClause.Accept(this);
@@ -875,38 +875,38 @@ namespace TSqlFormatter.Core.Rules
         public override void ExplicitVisit(AssignmentSetClause node)
         {
             node.Column?.Accept(this);
-            if (_settings.SpaceAroundOperators) AppendSpace();
-            _output.Append('=');
-            if (_settings.SpaceAroundOperators) AppendSpace();
+            if (_configuracion.EspacioAlrededorOperadores) AgregarEspacio();
+            _salida.Append('=');
+            if (_configuracion.EspacioAlrededorOperadores) AgregarEspacio();
             node.NewValue?.Accept(this);
         }
 
         #endregion
 
-        #region DELETE Statement
+        #region Sentencia DELETE
 
         public override void ExplicitVisit(DeleteStatement node)
         {
-            AppendKeyword("DELETE");
-            AppendSpace();
+            AgregarPalabraClave("DELETE");
+            AgregarEspacio();
 
-            // Target table
+            // Tabla destino
             if (node.DeleteSpecification?.Target != null)
             {
                 node.DeleteSpecification.Target.Accept(this);
             }
 
-            // FROM clause (for JOINs)
+            // Cláusula FROM (para JOINs)
             if (node.DeleteSpecification?.FromClause != null)
             {
-                AppendNewLine();
+                AgregarNuevaLinea();
                 node.DeleteSpecification.FromClause.Accept(this);
             }
 
-            // WHERE clause
+            // Cláusula WHERE
             if (node.DeleteSpecification?.WhereClause != null)
             {
-                AppendNewLine();
+                AgregarNuevaLinea();
                 node.DeleteSpecification.WhereClause.Accept(this);
             }
         }
@@ -917,56 +917,56 @@ namespace TSqlFormatter.Core.Rules
 
         public override void ExplicitVisit(CreateTableStatement node)
         {
-            AppendKeyword("CREATE TABLE");
-            AppendSpace();
+            AgregarPalabraClave("CREATE TABLE");
+            AgregarEspacio();
             node.SchemaObjectName?.Accept(this);
-            AppendNewLine();
-            _output.Append('(');
-            AppendNewLine();
-            IncreaseIndent();
+            AgregarNuevaLinea();
+            _salida.Append('(');
+            AgregarNuevaLinea();
+            AumentarSangria();
 
             for (int i = 0; i < node.Definition?.ColumnDefinitions?.Count; i++)
             {
-                AppendIndent();
-                if (i > 0 && _settings.CommaPlacement == CommaPlacement.BeforeColumn)
+                AgregarSangria();
+                if (i > 0 && _configuracion.PosicionComa == PosicionComa.AntesDeColumna)
                 {
-                    AppendComma();
-                    AppendSpace();
+                    AgregarComa();
+                    AgregarEspacio();
                 }
                 node.Definition.ColumnDefinitions[i].Accept(this);
-                if (_settings.CommaPlacement == CommaPlacement.AfterColumn &&
+                if (_configuracion.PosicionComa == PosicionComa.DespuesDeColumna &&
                     i < node.Definition.ColumnDefinitions.Count - 1)
                 {
-                    AppendComma();
+                    AgregarComa();
                 }
-                AppendNewLine();
+                AgregarNuevaLinea();
             }
 
-            DecreaseIndent();
-            _output.Append(')');
+            ReducirSangria();
+            _salida.Append(')');
         }
 
         public override void ExplicitVisit(ColumnDefinition node)
         {
-            _output.Append(node.ColumnIdentifier?.Value);
-            AppendSpace();
+            _salida.Append(node.ColumnIdentifier?.Value);
+            AgregarEspacio();
             node.DataType?.Accept(this);
 
-            // Handle constraints
+            // Manejar restricciones
             if (node.Constraints != null)
             {
-                foreach (var constraint in node.Constraints)
+                foreach (var restriccion in node.Constraints)
                 {
-                    if (constraint is NullableConstraintDefinition nullConstraint)
+                    if (restriccion is NullableConstraintDefinition restriccionNula)
                     {
-                        AppendSpace();
-                        if (nullConstraint.Nullable)
+                        AgregarEspacio();
+                        if (restriccionNula.Nullable)
                         {
-                            AppendKeyword("NULL");
+                            AgregarPalabraClave("NULL");
                         }
                         else
                         {
-                            AppendKeyword("NOT NULL");
+                            AgregarPalabraClave("NOT NULL");
                         }
                     }
                 }
@@ -974,77 +974,77 @@ namespace TSqlFormatter.Core.Rules
 
             if (node.DefaultConstraint != null)
             {
-                AppendSpace();
-                AppendKeyword("DEFAULT");
-                AppendSpace();
+                AgregarEspacio();
+                AgregarPalabraClave("DEFAULT");
+                AgregarEspacio();
                 node.DefaultConstraint.Expression?.Accept(this);
             }
 
             if (node.IdentityOptions != null)
             {
-                AppendSpace();
-                AppendKeyword("IDENTITY");
+                AgregarEspacio();
+                AgregarPalabraClave("IDENTITY");
                 if (node.IdentityOptions.IdentitySeed != null || node.IdentityOptions.IdentityIncrement != null)
                 {
-                    _output.Append('(');
+                    _salida.Append('(');
                     node.IdentityOptions.IdentitySeed?.Accept(this);
-                    AppendComma();
-                    AppendSpace();
+                    AgregarComa();
+                    AgregarEspacio();
                     node.IdentityOptions.IdentityIncrement?.Accept(this);
-                    _output.Append(')');
+                    _salida.Append(')');
                 }
             }
         }
 
         public override void ExplicitVisit(SqlDataTypeReference node)
         {
-            AppendKeyword(node.SqlDataTypeOption.ToString());
+            AgregarPalabraClave(node.SqlDataTypeOption.ToString());
             if (node.Parameters?.Count > 0)
             {
-                _output.Append('(');
+                _salida.Append('(');
                 for (int i = 0; i < node.Parameters.Count; i++)
                 {
                     if (i > 0)
                     {
-                        AppendComma();
-                        AppendSpace();
+                        AgregarComa();
+                        AgregarEspacio();
                     }
                     node.Parameters[i].Accept(this);
                 }
-                _output.Append(')');
+                _salida.Append(')');
             }
         }
 
         #endregion
 
-        #region Variables and Parameters
+        #region Variables y parámetros
 
         public override void ExplicitVisit(VariableReference node)
         {
-            _output.Append('@');
-            _output.Append(node.Name);
+            _salida.Append('@');
+            _salida.Append(node.Name);
         }
 
         public override void ExplicitVisit(GlobalVariableExpression node)
         {
-            _output.Append("@@");
-            _output.Append(node.Name);
+            _salida.Append("@@");
+            _salida.Append(node.Name);
         }
 
         #endregion
 
-        #region Unary Expression
+        #region Expresión unaria
 
         public override void ExplicitVisit(UnaryExpression node)
         {
-            var op = node.UnaryExpressionType switch
+            var operador = node.UnaryExpressionType switch
             {
                 UnaryExpressionType.Negative => "-",
                 UnaryExpressionType.Positive => "+",
                 UnaryExpressionType.BitwiseNot => "~",
                 _ => ""
             };
-            _output.Append(op);
+            _salida.Append(operador);
             node.Expression?.Accept(this);
         }
 

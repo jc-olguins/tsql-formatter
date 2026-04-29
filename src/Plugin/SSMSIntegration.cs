@@ -1,45 +1,46 @@
 namespace TSqlFormatter.Extension
 {
     /// <summary>
-    /// Handles integration with SQL Server Management Studio.
+    /// Gestiona la integración con SQL Server Management Studio.
     /// </summary>
     public class SSMSIntegration
     {
         /// <summary>
-        /// Initializes the SSMS integration.
+        /// Inicializa la integración con SSMS.
         /// </summary>
         public void Initialize()
         {
-            // TODO: Register commands and shortcuts with SSMS
+            // TODO: Registrar comandos y atajos de teclado en SSMS
         }
 
         /// <summary>
-        /// Gets the current text from the active query editor.
+        /// Obtiene el texto actual del editor de consultas activo.
         /// </summary>
-        /// <returns>The current query text.</returns>
-        public string? GetCurrentQueryText()
+        /// <returns>El texto de la consulta actual.</returns>
+        public string? ObtenerTextoConsultaActual()
         {
-            // TODO: Implement SSMS editor text retrieval
+            // TODO: Implementar la obtención de texto del editor de SSMS
             return null;
         }
 
         /// <summary>
-        /// Replaces the text in the active query editor.
+        /// Reemplaza el texto en el editor de consultas activo.
         /// </summary>
-        /// <param name="newText">The new text to set.</param>
-        public void SetCurrentQueryText(string newText)
+        /// <param name="nuevoTexto">El nuevo texto a establecer.</param>
+        public void EstablecerTextoConsultaActual(string nuevoTexto)
         {
-            // TODO: Implement SSMS editor text replacement
+            // TODO: Implementar el reemplazo de texto del editor de SSMS
         }
 
         /// <summary>
-        /// Gets the selected text from the active query editor.
+        /// Obtiene el texto seleccionado del editor de consultas activo.
         /// </summary>
-        /// <returns>The selected text, or null if nothing is selected.</returns>
-        public string? GetSelectedText()
+        /// <returns>El texto seleccionado, o null si no hay selección.</returns>
+        public string? ObtenerTextoSeleccionado()
         {
-            // TODO: Implement SSMS editor selection retrieval
+            // TODO: Implementar la obtención de la selección del editor de SSMS
             return null;
         }
     }
 }
+

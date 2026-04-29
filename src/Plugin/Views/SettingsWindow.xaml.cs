@@ -4,7 +4,7 @@ using TSqlFormatter.Extension.ViewModels;
 namespace TSqlFormatter.Extension.Views
 {
     /// <summary>
-    /// Interaction logic for SettingsWindow.xaml
+    /// Lógica de interacción para SettingsWindow.xaml
     /// </summary>
     public partial class SettingsWindow : Window
     {
@@ -15,18 +15,19 @@ namespace TSqlFormatter.Extension.Views
             InitializeComponent();
             _viewModel = new SettingsViewModel();
             DataContext = _viewModel;
-            _viewModel.RequestClose += OnRequestClose;
+            _viewModel.SolicitarCierre += AlSolicitarCierre;
         }
 
-        private void OnRequestClose(object? sender, System.EventArgs e)
+        private void AlSolicitarCierre(object? sender, System.EventArgs e)
         {
             Close();
         }
 
         protected override void OnClosed(System.EventArgs e)
         {
-            _viewModel.RequestClose -= OnRequestClose;
+            _viewModel.SolicitarCierre -= AlSolicitarCierre;
             base.OnClosed(e);
         }
     }
 }
+

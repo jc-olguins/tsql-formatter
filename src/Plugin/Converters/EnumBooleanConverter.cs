@@ -5,7 +5,7 @@ using System.Windows.Data;
 namespace TSqlFormatter.Extension.Converters
 {
     /// <summary>
-    /// Converts an enum value to a boolean for use with RadioButtons.
+    /// Convierte un valor de enumeración a booleano para usarlo con RadioButtons.
     /// </summary>
     public class EnumBooleanConverter : IValueConverter
     {
@@ -27,24 +27,24 @@ namespace TSqlFormatter.Extension.Converters
     }
 
     /// <summary>
-    /// Inverts a boolean value.
+    /// Invierte un valor booleano.
     /// </summary>
     public class InverseBooleanConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value is bool boolValue)
+            if (value is bool valorBool)
             {
-                return !boolValue;
+                return !valorBool;
             }
             return value;
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value is bool boolValue)
+            if (value is bool valorBool)
             {
-                return !boolValue;
+                return !valorBool;
             }
             return value;
         }

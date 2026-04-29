@@ -13,58 +13,58 @@ using Task = System.Threading.Tasks.Task;
 namespace TSqlFormatter.Extension.Commands
 {
     /// <summary>
-    /// Command handler for formatting SQL.
+    /// Manejador del comando para formatear SQL.
     /// </summary>
     internal sealed class FormatSqlCommand
     {
         /// <summary>
-        /// Command ID.
+        /// ID del comando.
         /// </summary>
         public const int CommandId = 0x0100;
 
         /// <summary>
-        /// Command menu group (command set GUID).
+        /// Grupo de menú del comando (GUID del conjunto de comandos).
         /// </summary>
         public static readonly Guid CommandSet = new Guid("b2c3d4e5-f6a7-8901-bcde-f12345678901");
 
         /// <summary>
-        /// VS Package that provides this command, not null.
+        /// Paquete VS que proporciona este comando, no nulo.
         /// </summary>
         private readonly AsyncPackage _package;
 
         /// <summary>
-        /// Settings manager.
+        /// Gestor de configuración.
         /// </summary>
-        private readonly SettingsManager _settingsManager;
+        private readonly GestorConfiguracion _gestorConfiguracion;
 
         /// <summary>
-        /// Logger instance.
+        /// Instancia del registrador.
         /// </summary>
-        private readonly Logger _logger;
+        private readonly Registrador _registrador;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="FormatSqlCommand"/> class.
+        /// Inicializa una nueva instancia de la clase <see cref="FormatSqlCommand"/>.
         /// </summary>
         public FormatSqlCommand(AsyncPackage package)
         {
             _package = package ?? throw new ArgumentNullException(nameof(package));
-            _settingsManager = new SettingsManager();
-            _logger = Logger.Instance;
-            _logger.Info("FormatSqlCommand initialized");
+            _gestorConfiguracion = new GestorConfiguracion();
+            _registrador = Registrador.Instancia;
+            _registrador.Informar("FormatSqlCommand inicializado");
         }
 
         /// <summary>
-        /// Gets the instance of the command.
+        /// Obtiene la instancia del comando.
         /// </summary>
         public static FormatSqlCommand? Instance { get; private set; }
 
         /// <summary>
-        /// Gets the service provider from the owner package.
+        /// Obtiene el proveedor de servicios del paquete propietario.
         /// </summary>
         private IAsyncServiceProvider ServiceProvider => _package;
 
         /// <summary>
-        /// Execute the format command.
+        /// Ejecuta el comando de formato.
         /// </summary>
         public void Execute()
         {
@@ -72,131 +72,131 @@ namespace TSqlFormatter.Extension.Commands
 
             try
             {
-                _logger.Debug("Format command executed");
+                _registrador.Depurar("Comando de formato ejecutado");
 
-                // Reload settings in case they changed
-                var settings = _settingsManager.LoadSettings();
-                var formatter = new Formatter(settings);
+                // Recargar configuración por si cambió
+                var configuracion = _gestorConfiguracion.CargarConfiguracion();
+                var formateador = new Formateador(configuracion);
 
-                // Get the DTE service
+                // Obtener el servicio DTE
                 var dte = Package.GetGlobalService(typeof(DTE)) as DTE2;
                 if (dte?.ActiveDocument == null)
                 {
-                    _logger.Warning("No active document found");
-                    ShowMessage("アクティブなドキュメントがありません", "T-SQL Formatter", OLEMSGICON.OLEMSGICON_WARNING);
+                    _registrador.Advertir("No se encontró documento activo");
+                    ShowMessage("No hay ningún documento activo", "T-SQL Formatter", OLEMSGICON.OLEMSGICON_WARNING);
                     return;
                 }
 
                 var textDocument = dte.ActiveDocument.Object("TextDocument") as TextDocument;
                 if (textDocument == null)
                 {
-                    _logger.Warning("Cannot access text document");
-                    ShowMessage("テキストドキュメントにアクセスできません", "T-SQL Formatter", OLEMSGICON.OLEMSGICON_WARNING);
+                    _registrador.Advertir("No se puede acceder al documento de texto");
+                    ShowMessage("No se puede acceder al documento de texto", "T-SQL Formatter", OLEMSGICON.OLEMSGICON_WARNING);
                     return;
                 }
 
-                string sqlToFormat;
-                EditPoint startPoint;
-                EditPoint endPoint;
-                bool hasSelection = false;
+                string sqlAFormatear;
+                EditPoint puntoInicio;
+                EditPoint puntoFin;
+                bool tieneSeleccion = false;
 
-                // Check if there's a selection
-                var selection = dte.ActiveDocument.Selection as TextSelection;
-                if (selection != null && !selection.IsEmpty)
+                // Comprobar si hay una selección
+                var seleccion = dte.ActiveDocument.Selection as TextSelection;
+                if (seleccion != null && !seleccion.IsEmpty)
                 {
-                    // Format selection only
-                    sqlToFormat = selection.Text;
-                    startPoint = selection.TopPoint.CreateEditPoint();
-                    endPoint = selection.BottomPoint.CreateEditPoint();
-                    hasSelection = true;
-                    _logger.Debug($"Formatting selection ({sqlToFormat.Length} chars)");
+                    // Formatear solo la selección
+                    sqlAFormatear = seleccion.Text;
+                    puntoInicio = seleccion.TopPoint.CreateEditPoint();
+                    puntoFin = seleccion.BottomPoint.CreateEditPoint();
+                    tieneSeleccion = true;
+                    _registrador.Depurar($"Formateando selección ({sqlAFormatear.Length} caracteres)");
                 }
                 else
                 {
-                    // Format entire document
-                    startPoint = textDocument.StartPoint.CreateEditPoint();
-                    endPoint = textDocument.EndPoint.CreateEditPoint();
-                    sqlToFormat = startPoint.GetText(endPoint);
-                    _logger.Debug($"Formatting entire document ({sqlToFormat.Length} chars)");
+                    // Formatear el documento completo
+                    puntoInicio = textDocument.StartPoint.CreateEditPoint();
+                    puntoFin = textDocument.EndPoint.CreateEditPoint();
+                    sqlAFormatear = puntoInicio.GetText(puntoFin);
+                    _registrador.Depurar($"Formateando documento completo ({sqlAFormatear.Length} caracteres)");
                 }
 
-                if (string.IsNullOrWhiteSpace(sqlToFormat))
+                if (string.IsNullOrWhiteSpace(sqlAFormatear))
                 {
-                    _logger.Info("No SQL to format (empty content)");
-                    ShowMessage("フォーマットするSQLがありません", "T-SQL Formatter", OLEMSGICON.OLEMSGICON_INFO);
+                    _registrador.Informar("No hay SQL para formatear (contenido vacío)");
+                    ShowMessage("No hay SQL para formatear", "T-SQL Formatter", OLEMSGICON.OLEMSGICON_INFO);
                     return;
                 }
 
-                // Format the SQL with detailed result
-                var result = formatter.FormatWithDetails(sqlToFormat);
+                // Formatear el SQL con resultado detallado
+                var resultado = formateador.FormatearConDetalles(sqlAFormatear);
 
-                if (!result.IsSuccess)
+                if (!resultado.EsExitoso)
                 {
-                    // Show syntax error message
-                    var errorMessage = BuildErrorMessage(result);
-                    _logger.Warning($"Format failed: {result.Errors.Count} error(s)");
-                    ShowMessage(errorMessage, "T-SQL Formatter - 構文エラー", OLEMSGICON.OLEMSGICON_WARNING);
+                    // Mostrar mensaje de error de sintaxis
+                    var mensajeError = ConstruirMensajeError(resultado);
+                    _registrador.Advertir($"Formato fallido: {resultado.Errores.Count} error(es)");
+                    ShowMessage(mensajeError, "T-SQL Formatter - Error de sintaxis", OLEMSGICON.OLEMSGICON_WARNING);
                     return;
                 }
 
-                // Replace the text
-                if (hasSelection)
+                // Reemplazar el texto
+                if (tieneSeleccion)
                 {
-                    selection!.Delete();
-                    selection.Insert(result.FormattedSql);
+                    seleccion!.Delete();
+                    seleccion.Insert(resultado.SqlFormateado);
                 }
                 else
                 {
-                    startPoint.ReplaceText(endPoint, result.FormattedSql, (int)vsEPReplaceTextOptions.vsEPReplaceTextAutoformat);
+                    puntoInicio.ReplaceText(puntoFin, resultado.SqlFormateado, (int)vsEPReplaceTextOptions.vsEPReplaceTextAutoformat);
                 }
 
-                _logger.Info("Format completed successfully");
+                _registrador.Informar("Formato completado exitosamente");
             }
             catch (Exception ex)
             {
-                _logger.Error("Unexpected error during format command", ex);
+                _registrador.Error("Error inesperado durante el comando de formato", ex);
                 ShowMessage(
-                    $"予期しないエラーが発生しました:\n{ex.Message}\n\n詳細はログファイルを確認してください。",
-                    "T-SQL Formatter - エラー",
+                    $"Se produjo un error inesperado:\n{ex.Message}\n\nConsulte el archivo de registro para más detalles.",
+                    "T-SQL Formatter - Error",
                     OLEMSGICON.OLEMSGICON_CRITICAL);
             }
         }
 
         /// <summary>
-        /// Builds a user-friendly error message from the formatter result.
+        /// Construye un mensaje de error amigable a partir del resultado del formateador.
         /// </summary>
-        private string BuildErrorMessage(FormatterResult result)
+        private string ConstruirMensajeError(ResultadoFormateador resultado)
         {
             var sb = new StringBuilder();
-            sb.AppendLine("SQLに構文エラーがあるため、フォーマットできませんでした。");
+            sb.AppendLine("El SQL tiene errores de sintaxis y no se puede formatear.");
             sb.AppendLine();
 
-            var errorsToShow = result.Errors.Take(5).ToList();
-            foreach (var error in errorsToShow)
+            var erroresAMostrar = resultado.Errores.Take(5).ToList();
+            foreach (var error in erroresAMostrar)
             {
-                if (error.Line > 0)
+                if (error.Linea > 0)
                 {
-                    sb.AppendLine($"  行 {error.Line}, 列 {error.Column}: {error.Message}");
+                    sb.AppendLine($"  Línea {error.Linea}, Columna {error.Columna}: {error.Mensaje}");
                 }
                 else
                 {
-                    sb.AppendLine($"  {error.Message}");
+                    sb.AppendLine($"  {error.Mensaje}");
                 }
             }
 
-            if (result.Errors.Count > 5)
+            if (resultado.Errores.Count > 5)
             {
-                sb.AppendLine($"  ...他 {result.Errors.Count - 5} 件のエラー");
+                sb.AppendLine($"  ...y {resultado.Errores.Count - 5} error(es) más");
             }
 
             sb.AppendLine();
-            sb.AppendLine("構文エラーを修正してから再度実行してください。");
+            sb.AppendLine("Corrija los errores de sintaxis e inténtelo de nuevo.");
 
             return sb.ToString();
         }
 
         /// <summary>
-        /// Shows a message box.
+        /// Muestra un cuadro de mensaje.
         /// </summary>
         private void ShowMessage(string message, string title, OLEMSGICON icon)
         {
@@ -210,3 +210,4 @@ namespace TSqlFormatter.Extension.Commands
         }
     }
 }
+

@@ -9,52 +9,52 @@ using Task = System.Threading.Tasks.Task;
 namespace TSqlFormatter.Extension.Commands
 {
     /// <summary>
-    /// Command handler for opening settings window.
+    /// Manejador del comando para abrir la ventana de configuración.
     /// </summary>
     internal sealed class SettingsCommand
     {
         /// <summary>
-        /// Command ID.
+        /// ID del comando.
         /// </summary>
         public const int CommandId = 0x0101;
 
         /// <summary>
-        /// Command menu group (command set GUID).
+        /// Grupo de menú del comando (GUID del conjunto de comandos).
         /// </summary>
         public static readonly Guid CommandSet = new Guid("b2c3d4e5-f6a7-8901-bcde-f12345678901");
 
         /// <summary>
-        /// VS Package that provides this command, not null.
+        /// Paquete VS que proporciona este comando, no nulo.
         /// </summary>
         private readonly AsyncPackage _package;
 
         /// <summary>
-        /// Logger instance.
+        /// Instancia del registrador.
         /// </summary>
-        private readonly Logger _logger;
+        private readonly Registrador _registrador;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="SettingsCommand"/> class.
+        /// Inicializa una nueva instancia de la clase <see cref="SettingsCommand"/>.
         /// </summary>
         public SettingsCommand(AsyncPackage package)
         {
             _package = package ?? throw new ArgumentNullException(nameof(package));
-            _logger = Logger.Instance;
-            _logger.Info("SettingsCommand initialized");
+            _registrador = Registrador.Instancia;
+            _registrador.Informar("SettingsCommand inicializado");
         }
 
         /// <summary>
-        /// Gets the instance of the command.
+        /// Obtiene la instancia del comando.
         /// </summary>
         public static SettingsCommand? Instance { get; private set; }
 
         /// <summary>
-        /// Gets the service provider from the owner package.
+        /// Obtiene el proveedor de servicios del paquete propietario.
         /// </summary>
         private IAsyncServiceProvider ServiceProvider => _package;
 
         /// <summary>
-        /// Execute the settings command.
+        /// Ejecuta el comando de configuración.
         /// </summary>
         public void Execute()
         {
@@ -62,18 +62,18 @@ namespace TSqlFormatter.Extension.Commands
 
             try
             {
-                _logger.Debug("Opening settings window");
-                var settingsWindow = new SettingsWindow();
-                settingsWindow.ShowDialog();
-                _logger.Debug("Settings window closed");
+                _registrador.Depurar("Abriendo ventana de configuración");
+                var ventanaConfiguracion = new SettingsWindow();
+                ventanaConfiguracion.ShowDialog();
+                _registrador.Depurar("Ventana de configuración cerrada");
             }
             catch (Exception ex)
             {
-                _logger.Error("Error opening settings window", ex);
+                _registrador.Error("Error al abrir la ventana de configuración", ex);
                 VsShellUtilities.ShowMessageBox(
                     _package,
-                    $"設定画面を開けませんでした:\n{ex.Message}\n\n詳細はログファイルを確認してください。",
-                    "T-SQL Formatter - エラー",
+                    $"No se pudo abrir la pantalla de configuración:\n{ex.Message}\n\nConsulte el archivo de registro para más detalles.",
+                    "T-SQL Formatter - Error",
                     OLEMSGICON.OLEMSGICON_CRITICAL,
                     OLEMSGBUTTON.OLEMSGBUTTON_OK,
                     OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);
@@ -81,3 +81,4 @@ namespace TSqlFormatter.Extension.Commands
         }
     }
 }
+

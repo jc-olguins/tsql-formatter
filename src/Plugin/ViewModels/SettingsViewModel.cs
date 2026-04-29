@@ -6,323 +6,324 @@ using TSqlFormatter.Core;
 namespace TSqlFormatter.Extension.ViewModels
 {
     /// <summary>
-    /// ViewModel for the Settings window.
+    /// ViewModel para la ventana de configuración.
     /// </summary>
     public class SettingsViewModel : ViewModelBase
     {
-        private readonly SettingsManager _settingsManager;
-        private readonly PresetManager _presetManager;
-        private readonly Formatter _formatter;
+        private readonly GestorConfiguracion _gestorConfiguracion;
+        private readonly GestorPresets _gestorPresets;
+        private readonly Formateador _formateador;
 
-        private FormatterSettings _settings;
-        private string _selectedPreset = "Default";
-        private string _previewInput = "select id, name, email from users u inner join orders o on u.id = o.user_id where u.status = 'active' and o.amount > 100";
-        private string _previewOutput = "";
-        private string _shortcutKey = "";
-        private bool _applyToSelection = false;
+        private ConfiguracionFormateador _configuracion;
+        private string _presetSeleccionado = "Predeterminado";
+        private string _entradaVistaPreviaStr = "select id, name, email from users u inner join orders o on u.id = o.user_id where u.status = 'active' and o.amount > 100";
+        private string _salidaVistaPrevia = "";
+        private string _teclaAtajo = "";
+        private bool _aplicarASeleccion = false;
 
         public SettingsViewModel()
         {
-            _settingsManager = new SettingsManager();
-            _presetManager = new PresetManager();
-            _settings = _settingsManager.LoadSettings();
-            _formatter = new Formatter(_settings);
+            _gestorConfiguracion = new GestorConfiguracion();
+            _gestorPresets = new GestorPresets();
+            _configuracion = _gestorConfiguracion.CargarConfiguracion();
+            _formateador = new Formateador(_configuracion);
 
-            // Initialize commands
-            SaveCommand = new RelayCommand(Save);
-            CancelCommand = new RelayCommand(Cancel);
-            ResetToDefaultCommand = new RelayCommand(ResetToDefault);
-            ApplyPresetCommand = new RelayCommand(ApplyPreset);
+            // Inicializar comandos
+            ComandoGuardar = new RelayCommand(Guardar);
+            ComandoCancelar = new RelayCommand(Cancelar);
+            ComandoRestablecerPredeterminado = new RelayCommand(RestablecerPredeterminado);
+            ComandoAplicarPreset = new RelayCommand(AplicarPreset);
 
-            // Initialize presets
-            Presets = new ObservableCollection<string>(_presetManager.PresetNames);
+            // Inicializar presets
+            Presets = new ObservableCollection<string>(_gestorPresets.NombresPreset);
 
-            // Update preview
-            UpdatePreview();
+            // Actualizar vista previa
+            ActualizarVistaPrevia();
         }
 
-        #region Properties
+        #region Propiedades
 
         /// <summary>
-        /// Gets or sets whether to use tabs for indentation.
+        /// Obtiene o establece si se usan tabulaciones para la sangría.
         /// </summary>
-        public bool UseTab
+        public bool UsarTabulacion
         {
-            get => _settings.UseTab;
+            get => _configuracion.UsarTabulacion;
             set
             {
-                if (_settings.UseTab != value)
+                if (_configuracion.UsarTabulacion != value)
                 {
-                    _settings.UseTab = value;
+                    _configuracion.UsarTabulacion = value;
                     OnPropertyChanged();
-                    UpdatePreview();
+                    ActualizarVistaPrevia();
                 }
             }
         }
 
         /// <summary>
-        /// Gets or sets the indent size (spaces).
+        /// Obtiene o establece el tamaño de sangría (espacios).
         /// </summary>
-        public int IndentSize
+        public int TamanoSangria
         {
-            get => _settings.IndentSize;
+            get => _configuracion.TamanoSangria;
             set
             {
-                if (_settings.IndentSize != value)
+                if (_configuracion.TamanoSangria != value)
                 {
-                    _settings.IndentSize = value;
+                    _configuracion.TamanoSangria = value;
                     OnPropertyChanged();
-                    UpdatePreview();
+                    ActualizarVistaPrevia();
                 }
             }
         }
 
         /// <summary>
-        /// Gets or sets the keyword casing option.
+        /// Obtiene o establece la opción de formato de palabras clave.
         /// </summary>
-        public KeywordCasing KeywordCasing
+        public FormatoPalabrasClave FormatoPalabrasClave
         {
-            get => _settings.KeywordCasing;
+            get => _configuracion.FormatoPalabrasClave;
             set
             {
-                if (_settings.KeywordCasing != value)
+                if (_configuracion.FormatoPalabrasClave != value)
                 {
-                    _settings.KeywordCasing = value;
+                    _configuracion.FormatoPalabrasClave = value;
                     OnPropertyChanged();
-                    UpdatePreview();
+                    ActualizarVistaPrevia();
                 }
             }
         }
 
         /// <summary>
-        /// Gets or sets the comma placement option.
+        /// Obtiene o establece la opción de posición de la coma.
         /// </summary>
-        public CommaPlacement CommaPlacement
+        public PosicionComa PosicionComa
         {
-            get => _settings.CommaPlacement;
+            get => _configuracion.PosicionComa;
             set
             {
-                if (_settings.CommaPlacement != value)
+                if (_configuracion.PosicionComa != value)
                 {
-                    _settings.CommaPlacement = value;
+                    _configuracion.PosicionComa = value;
                     OnPropertyChanged();
-                    UpdatePreview();
+                    ActualizarVistaPrevia();
                 }
             }
         }
 
         /// <summary>
-        /// Gets or sets whether to add spaces around operators.
+        /// Obtiene o establece si se añaden espacios alrededor de los operadores.
         /// </summary>
-        public bool SpaceAroundOperators
+        public bool EspacioAlrededorOperadores
         {
-            get => _settings.SpaceAroundOperators;
+            get => _configuracion.EspacioAlrededorOperadores;
             set
             {
-                if (_settings.SpaceAroundOperators != value)
+                if (_configuracion.EspacioAlrededorOperadores != value)
                 {
-                    _settings.SpaceAroundOperators = value;
+                    _configuracion.EspacioAlrededorOperadores = value;
                     OnPropertyChanged();
-                    UpdatePreview();
+                    ActualizarVistaPrevia();
                 }
             }
         }
 
         /// <summary>
-        /// Gets or sets whether to force the AS keyword for aliases.
+        /// Obtiene o establece si se fuerza la palabra clave AS para los alias.
         /// </summary>
-        public bool ForceAsKeyword
+        public bool ForzarPalabraAs
         {
-            get => _settings.ForceAsKeyword;
+            get => _configuracion.ForzarPalabraAs;
             set
             {
-                if (_settings.ForceAsKeyword != value)
+                if (_configuracion.ForzarPalabraAs != value)
                 {
-                    _settings.ForceAsKeyword = value;
+                    _configuracion.ForzarPalabraAs = value;
                     OnPropertyChanged();
-                    UpdatePreview();
+                    ActualizarVistaPrevia();
                 }
             }
         }
 
         /// <summary>
-        /// Gets or sets whether to place each clause on a new line.
+        /// Obtiene o establece si se coloca cada cláusula en una nueva línea.
         /// </summary>
-        public bool NewLinePerClause
+        public bool NuevaLineaPorClausula
         {
-            get => _settings.NewLinePerClause;
+            get => _configuracion.NuevaLineaPorClausula;
             set
             {
-                if (_settings.NewLinePerClause != value)
+                if (_configuracion.NuevaLineaPorClausula != value)
                 {
-                    _settings.NewLinePerClause = value;
+                    _configuracion.NuevaLineaPorClausula = value;
                     OnPropertyChanged();
-                    UpdatePreview();
+                    ActualizarVistaPrevia();
                 }
             }
         }
 
         /// <summary>
-        /// Gets or sets whether to place JOINs on separate lines.
+        /// Obtiene o establece si los JOIN se colocan en líneas separadas.
         /// </summary>
-        public bool JoinOnSeparateLine
+        public bool JoinEnLineaSeparada
         {
-            get => _settings.JoinOnSeparateLine;
+            get => _configuracion.JoinEnLineaSeparada;
             set
             {
-                if (_settings.JoinOnSeparateLine != value)
+                if (_configuracion.JoinEnLineaSeparada != value)
                 {
-                    _settings.JoinOnSeparateLine = value;
+                    _configuracion.JoinEnLineaSeparada = value;
                     OnPropertyChanged();
-                    UpdatePreview();
+                    ActualizarVistaPrevia();
                 }
             }
         }
 
         /// <summary>
-        /// Gets or sets the selected preset name.
+        /// Obtiene o establece el nombre del preset seleccionado.
         /// </summary>
-        public string SelectedPreset
+        public string PresetSeleccionado
         {
-            get => _selectedPreset;
-            set => SetProperty(ref _selectedPreset, value);
+            get => _presetSeleccionado;
+            set => SetProperty(ref _presetSeleccionado, value);
         }
 
         /// <summary>
-        /// Gets the available presets.
+        /// Obtiene los presets disponibles.
         /// </summary>
         public ObservableCollection<string> Presets { get; }
 
         /// <summary>
-        /// Gets or sets the shortcut key.
+        /// Obtiene o establece la tecla de atajo.
         /// </summary>
-        public string ShortcutKey
+        public string TeclaAtajo
         {
-            get => _shortcutKey;
-            set => SetProperty(ref _shortcutKey, value);
+            get => _teclaAtajo;
+            set => SetProperty(ref _teclaAtajo, value);
         }
 
         /// <summary>
-        /// Gets or sets whether to apply formatting to selection only.
+        /// Obtiene o establece si se aplica el formato solo a la selección.
         /// </summary>
-        public bool ApplyToSelection
+        public bool AplicarASeleccion
         {
-            get => _applyToSelection;
-            set => SetProperty(ref _applyToSelection, value);
+            get => _aplicarASeleccion;
+            set => SetProperty(ref _aplicarASeleccion, value);
         }
 
         /// <summary>
-        /// Gets or sets the preview input SQL.
+        /// Obtiene o establece el SQL de entrada de la vista previa.
         /// </summary>
-        public string PreviewInput
+        public string EntradaVistaPrevia
         {
-            get => _previewInput;
+            get => _entradaVistaPreviaStr;
             set
             {
-                if (SetProperty(ref _previewInput, value))
+                if (SetProperty(ref _entradaVistaPreviaStr, value))
                 {
-                    UpdatePreview();
+                    ActualizarVistaPrevia();
                 }
             }
         }
 
         /// <summary>
-        /// Gets the preview output SQL.
+        /// Obtiene el SQL de salida de la vista previa.
         /// </summary>
-        public string PreviewOutput
+        public string SalidaVistaPrevia
         {
-            get => _previewOutput;
-            private set => SetProperty(ref _previewOutput, value);
+            get => _salidaVistaPrevia;
+            private set => SetProperty(ref _salidaVistaPrevia, value);
         }
 
         #endregion
 
-        #region Commands
+        #region Comandos
 
-        public ICommand SaveCommand { get; }
-        public ICommand CancelCommand { get; }
-        public ICommand ResetToDefaultCommand { get; }
-        public ICommand ApplyPresetCommand { get; }
-
-        #endregion
-
-        #region Events
-
-        public event EventHandler? RequestClose;
+        public ICommand ComandoGuardar { get; }
+        public ICommand ComandoCancelar { get; }
+        public ICommand ComandoRestablecerPredeterminado { get; }
+        public ICommand ComandoAplicarPreset { get; }
 
         #endregion
 
-        #region Methods
+        #region Eventos
 
-        private void Save()
+        public event EventHandler? SolicitarCierre;
+
+        #endregion
+
+        #region Métodos
+
+        private void Guardar()
         {
-            _settingsManager.SavePersonalSettings(_settings);
-            RequestClose?.Invoke(this, EventArgs.Empty);
+            _gestorConfiguracion.GuardarConfigPersonal(_configuracion);
+            SolicitarCierre?.Invoke(this, EventArgs.Empty);
         }
 
-        private void Cancel()
+        private void Cancelar()
         {
-            RequestClose?.Invoke(this, EventArgs.Empty);
+            SolicitarCierre?.Invoke(this, EventArgs.Empty);
         }
 
-        private void ResetToDefault()
+        private void RestablecerPredeterminado()
         {
-            _settings = FormatterSettings.Default;
-            RefreshAllProperties();
-            UpdatePreview();
+            _configuracion = ConfiguracionFormateador.Predeterminado;
+            ActualizarTodasLasPropiedades();
+            ActualizarVistaPrevia();
         }
 
-        private void ApplyPreset()
+        private void AplicarPreset()
         {
-            var preset = _presetManager.GetPreset(SelectedPreset);
+            var preset = _gestorPresets.ObtenerPreset(PresetSeleccionado);
             if (preset != null)
             {
-                _settings = new FormatterSettings
+                _configuracion = new ConfiguracionFormateador
                 {
-                    UseTab = preset.UseTab,
-                    IndentSize = preset.IndentSize,
-                    KeywordCasing = preset.KeywordCasing,
-                    CommaPlacement = preset.CommaPlacement,
-                    SpaceAroundOperators = preset.SpaceAroundOperators,
-                    ForceAsKeyword = preset.ForceAsKeyword,
-                    NewLinePerClause = preset.NewLinePerClause,
-                    JoinOnSeparateLine = preset.JoinOnSeparateLine
+                    UsarTabulacion = preset.UsarTabulacion,
+                    TamanoSangria = preset.TamanoSangria,
+                    FormatoPalabrasClave = preset.FormatoPalabrasClave,
+                    PosicionComa = preset.PosicionComa,
+                    EspacioAlrededorOperadores = preset.EspacioAlrededorOperadores,
+                    ForzarPalabraAs = preset.ForzarPalabraAs,
+                    NuevaLineaPorClausula = preset.NuevaLineaPorClausula,
+                    JoinEnLineaSeparada = preset.JoinEnLineaSeparada
                 };
-                RefreshAllProperties();
-                UpdatePreview();
+                ActualizarTodasLasPropiedades();
+                ActualizarVistaPrevia();
             }
         }
 
-        private void UpdatePreview()
+        private void ActualizarVistaPrevia()
         {
             try
             {
-                var formatter = new Formatter(_settings);
-                PreviewOutput = formatter.Format(_previewInput) ?? string.Empty;
+                var formateador = new Formateador(_configuracion);
+                SalidaVistaPrevia = formateador.Formatear(_entradaVistaPreviaStr) ?? string.Empty;
             }
             catch (Exception ex)
             {
-                PreviewOutput = $"Error: {ex.Message}";
+                SalidaVistaPrevia = $"Error: {ex.Message}";
             }
         }
 
-        private void RefreshAllProperties()
+        private void ActualizarTodasLasPropiedades()
         {
-            OnPropertyChanged(nameof(UseTab));
-            OnPropertyChanged(nameof(IndentSize));
-            OnPropertyChanged(nameof(KeywordCasing));
-            OnPropertyChanged(nameof(CommaPlacement));
-            OnPropertyChanged(nameof(SpaceAroundOperators));
-            OnPropertyChanged(nameof(ForceAsKeyword));
-            OnPropertyChanged(nameof(NewLinePerClause));
-            OnPropertyChanged(nameof(JoinOnSeparateLine));
+            OnPropertyChanged(nameof(UsarTabulacion));
+            OnPropertyChanged(nameof(TamanoSangria));
+            OnPropertyChanged(nameof(FormatoPalabrasClave));
+            OnPropertyChanged(nameof(PosicionComa));
+            OnPropertyChanged(nameof(EspacioAlrededorOperadores));
+            OnPropertyChanged(nameof(ForzarPalabraAs));
+            OnPropertyChanged(nameof(NuevaLineaPorClausula));
+            OnPropertyChanged(nameof(JoinEnLineaSeparada));
         }
 
         /// <summary>
-        /// Gets the current settings.
+        /// Obtiene la configuración actual.
         /// </summary>
-        public FormatterSettings GetSettings() => _settings;
+        public ConfiguracionFormateador ObtenerConfiguracion() => _configuracion;
 
         #endregion
     }
 }
+
