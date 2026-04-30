@@ -3,9 +3,9 @@
   <Metadata>
     <Identity Id="TSqlFormatter.Extension.a1b2c3d4-e5f6-7890-abcd-ef1234567890" Version="1.0.0" Language="en-US" Publisher="T-SQL Formatter" />
     <DisplayName>T-SQL Formatter</DisplayName>
-    <Description xml:space="preserve">A SQL Server Management Studio extension for formatting T-SQL queries with customizable rules.</Description>
+    <Description xml:space="preserve">Extensión para SQL Server Management Studio para formatear consultas T-SQL con reglas personalizables.</Description>
     <MoreInfo>https://github.com/your-repo/tsql-formatter</MoreInfo>
-    <Tags>SQL, T-SQL, Formatter, SSMS, Query</Tags>
+    <Tags>SQL, T-SQL, Formateador, SSMS, Consulta</Tags>
   </Metadata>
   <Installation AllUsers="true">
     <!-- SSMS 22 target (internal version 17.x) -->

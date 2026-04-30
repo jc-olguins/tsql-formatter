@@ -1,65 +1,65 @@
 # T-SQL Formatter
 
-SQL Server Management Studio (SSMS) 22 用の T-SQL クエリフォーマットプラグインです。
+Plugin de formateo de consultas T-SQL para SQL Server Management Studio (SSMS) 22.
 
-## 機能
+## Funcionalidades
 
-- T-SQL クエリの自動フォーマット
-- カスタマイズ可能なフォーマットルール
-- プリセット機能（複数のスタイルを保存・切替）
-- 選択範囲のみのフォーマット対応
+- Formateo automático de consultas T-SQL
+- Reglas de formato personalizables
+- Función de presets (guardar y cambiar entre múltiples estilos)
+- Compatibilidad con formateo de solo la selección
 
-## 動作環境
+## Requisitos
 
 - SQL Server Management Studio 22
 - .NET Framework 4.8
 
-## インストール
+## Instalación
 
-### 自動インストール（推奨）
+### Instalación automática (recomendada)
 
-1. プロジェクトをビルド
+1. Compilar el proyecto
    ```powershell
    dotnet build src/Plugin/TSqlFormatter.Extension.csproj -c Release
    ```
 
-2. **管理者権限**の PowerShell でインストールスクリプトを実行
+2. Ejecutar el script de instalación en PowerShell con **permisos de administrador**
    ```powershell
    .\scripts\install-ssms.ps1
    ```
 
-3. SSMS を再起動
+3. Reiniciar SSMS
 
-### 手動インストール
+### Instalación manual
 
-1. プロジェクトをビルド
+1. Compilar el proyecto
    ```powershell
    dotnet build src/Plugin/TSqlFormatter.Extension.csproj -c Release
    ```
 
-2. 以下のファイルを SSMS の拡張機能フォルダにコピー
+2. Copiar los siguientes archivos a la carpeta de extensiones de SSMS
 
-   **コピー元**: `src\Plugin\bin\Release\net48\`
+   **Origen**: `src\Plugin\bin\Release\net48\`
 
-   **コピー先**: `C:\Program Files\Microsoft SQL Server Management Studio 22\Release\Common7\IDE\Extensions\TSqlFormatter\`
+   **Destino**: `C:\Program Files\Microsoft SQL Server Management Studio 22\Release\Common7\IDE\Extensions\TSqlFormatter\`
 
-   | ファイル | 説明 |
-   |---------|------|
-   | `TSqlFormatter.Extension.dll` | メインアセンブリ |
-   | `TSqlFormatter.Core.dll` | コアライブラリ |
-   | `Microsoft.SqlServer.TransactSql.ScriptDom.dll` | SQL パーサー |
-   | `Newtonsoft.Json.dll` | JSON ライブラリ |
+   | Archivo | Descripción |
+   |---------|-------------|
+   | `TSqlFormatter.Extension.dll` | Ensamblado principal |
+   | `TSqlFormatter.Core.dll` | Biblioteca principal |
+   | `Microsoft.SqlServer.TransactSql.ScriptDom.dll` | Analizador SQL |
+   | `Newtonsoft.Json.dll` | Biblioteca JSON |
 
-3. `src\Plugin\TSqlFormatter.Extension.pkgdef` を同じフォルダにコピー
+3. Copiar `src\Plugin\TSqlFormatter.Extension.pkgdef` a la misma carpeta
 
-4. 以下の内容で `extension.vsixmanifest` を作成してコピー
+4. Crear y copiar `extension.vsixmanifest` con el siguiente contenido:
    ```xml
    <?xml version="1.0" encoding="utf-8"?>
    <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
      <Metadata>
        <Identity Id="TSqlFormatter.Extension.a1b2c3d4-e5f6-7890-abcd-ef1234567890" Version="1.0.0" Language="en-US" Publisher="T-SQL Formatter" />
        <DisplayName>T-SQL Formatter</DisplayName>
-       <Description>A SQL Server Management Studio extension for formatting T-SQL queries.</Description>
+       <Description>Extensión para SQL Server Management Studio para formatear consultas T-SQL.</Description>
      </Metadata>
      <Installation AllUsers="true">
        <InstallationTarget Id="Microsoft.VisualStudio.Ssms" Version="[17.0,)" />
@@ -73,64 +73,64 @@ SQL Server Management Studio (SSMS) 22 用の T-SQL クエリフォーマット�
    </PackageManifest>
    ```
 
-5. SSMS のキャッシュをクリア（推奨）
+5. Limpiar la caché de SSMS (recomendado)
    ```powershell
    Remove-Item "$env:LocalAppData\Microsoft\SSMS\22.0*\ComponentModelCache\*" -Recurse -Force
    ```
 
-6. SSMS を再起動
+6. Reiniciar SSMS
 
-## アンインストール
+## Desinstalación
 
-**管理者権限**の PowerShell で実行：
+Ejecutar en PowerShell con **permisos de administrador**:
 ```powershell
 .\scripts\uninstall-ssms.ps1
 ```
 
-または手動で以下のフォルダを削除：
+O eliminar manualmente la siguiente carpeta:
 ```
 C:\Program Files\Microsoft SQL Server Management Studio 22\Release\Common7\IDE\Extensions\TSqlFormatter
 ```
 
-## 使い方
+## Uso
 
-### メニューからの実行
+### Ejecución desde el menú
 
-1. SSMS でクエリを開く
-2. **ツール** → **T-SQL Formatter** → **Format T-SQL**
+1. Abrir una consulta en SSMS
+2. **Herramientas** → **T-SQL Formatter** → **Formatear T-SQL**
 
-### 選択範囲のフォーマット
+### Formateo de selección
 
-1. フォーマットしたい部分を選択
-2. **ツール** → **T-SQL Formatter** → **Format T-SQL**
+1. Seleccionar la parte que se desea formatear
+2. **Herramientas** → **T-SQL Formatter** → **Formatear T-SQL**
 
-選択範囲がない場合は、ドキュメント全体がフォーマットされます。
+Si no hay selección, se formatea el documento completo.
 
-### 設定
+### Configuración
 
-**ツール** → **T-SQL Formatter** → **Settings...** で設定画面を開きます。
+Abrir la ventana de configuración desde **Herramientas** → **T-SQL Formatter** → **Configuración...**
 
-## フォーマットルール
+## Reglas de formato
 
-### 基本ルール
+### Reglas básicas
 
-| 項目 | 設定 |
-|------|------|
-| インデント | タブ |
-| キーワード | 大文字（SELECT, FROM, WHERE 等） |
-| カンマ位置 | 行頭 |
-| 改行 | 各句ごと（SELECT, FROM, WHERE, JOIN 等） |
-| 演算子周りのスペース | あり |
-| AS キーワード | 強制（エイリアスには必ず AS を付ける） |
+| Elemento | Configuración |
+|----------|---------------|
+| Sangría | Tabulación |
+| Palabras clave | Mayúsculas (SELECT, FROM, WHERE, etc.) |
+| Posición de comas | Al inicio de línea |
+| Saltos de línea | Por cláusula (SELECT, FROM, WHERE, JOIN, ORDER BY, etc.) |
+| Espacios alrededor de operadores | Sí |
+| Palabra clave AS | Forzada (los alias siempre llevan AS) |
 
-### フォーマット例
+### Ejemplo de formato
 
-**Before:**
+**Antes:**
 ```sql
 select id,name,created_at from users u inner join orders o on u.id=o.user_id where u.status='active' and o.amount>100
 ```
 
-**After:**
+**Después:**
 ```sql
 SELECT
     u.id
@@ -143,74 +143,74 @@ WHERE u.status = 'active'
     AND o.amount > 100
 ```
 
-## 設定ファイル
+## Archivos de configuración
 
-設定ファイルは以下の優先順位で読み込まれます：
+Los archivos de configuración se cargan con la siguiente prioridad:
 
-| 優先度 | 場所 | 用途 |
-|--------|------|------|
-| 1（高） | プロジェクトフォルダの `.sqlformatter.json` | チーム共有用 |
-| 2（低） | `%APPDATA%\T-SQL Formatter\settings.json` | 個人デフォルト |
+| Prioridad | Ubicación | Uso |
+|-----------|-----------|-----|
+| 1 (alta) | `.sqlformatter.json` en la carpeta del proyecto | Configuración compartida del equipo |
+| 2 (baja) | `%APPDATA%\T-SQL Formatter\settings.json` | Configuración personal predeterminada |
 
-## トラブルシューティング
+## Solución de problemas
 
-### メニューが表示されない
+### El menú no aparece
 
-1. SSMS を完全に終了
-2. SSMS のキャッシュをクリア
+1. Cerrar completamente SSMS
+2. Limpiar la caché de SSMS
    ```powershell
    Remove-Item "$env:LocalAppData\Microsoft\SSMS\22.0*\ComponentModelCache\*" -Recurse -Force
    ```
-3. SSMS を再起動
+3. Reiniciar SSMS
 
-### ログの確認
+### Consultar el registro
 
-ログファイルは以下の場所に出力されます：
+Los archivos de registro se generan en la siguiente ubicación:
 ```
 %APPDATA%\T-SQL Formatter\logs\
 ```
 
-## 開発
+## Desarrollo
 
-### ビルド
+### Compilación
 
 ```powershell
-# 全体ビルド
+# Compilación completa
 dotnet build -c Release
 
-# テスト実行
+# Ejecutar pruebas
 dotnet test
 ```
 
-### プロジェクト構成
+### Estructura del proyecto
 
 ```
 tsql-formatter/
 ├── src/
-│   ├── Core/              # フォーマットロジック
-│   │   ├── Formatter.cs
-│   │   ├── Parser/        # ScriptDom ラッパー
-│   │   └── Rules/         # フォーマットルール
-│   └── Plugin/            # SSMS プラグイン
-│       ├── Commands/      # コマンドハンドラ
-│       ├── Views/         # WPF 設定画面
-│       └── ViewModels/    # MVVM ViewModel
-├── scripts/               # スクリプト
-│   ├── install-ssms.ps1   # インストール
-│   └── uninstall-ssms.ps1 # アンインストール
-└── tests/                 # ユニットテスト
+│   ├── Core/              # Lógica de formato
+│   │   ├── Formateador.cs
+│   │   ├── Parser/        # Envoltorio de ScriptDom
+│   │   └── Rules/         # Reglas de formato
+│   └── Plugin/            # Plugin de SSMS
+│       ├── Commands/      # Manejadores de comandos
+│       ├── Views/         # Ventana de configuración WPF
+│       └── ViewModels/    # ViewModel MVVM
+├── scripts/               # Scripts
+│   ├── install-ssms.ps1   # Instalación
+│   └── uninstall-ssms.ps1 # Desinstalación
+└── tests/                 # Pruebas unitarias
 ```
 
-### 技術スタック
+### Tecnologías
 
-- **SQL パーサー**: Microsoft.SqlServer.TransactSql.ScriptDom
-- **UI フレームワーク**: WPF
-- **設定ファイル**: JSON (Newtonsoft.Json)
+- **Analizador SQL**: Microsoft.SqlServer.TransactSql.ScriptDom
+- **Framework UI**: WPF
+- **Archivo de configuración**: JSON (Newtonsoft.Json)
 
-## ライセンス
+## Licencia
 
 MIT License
 
-## 貢献
+## Contribuciones
 
-バグ報告や機能要望は Issue でお知らせください。
+Reporte errores o solicite funcionalidades mediante Issues.

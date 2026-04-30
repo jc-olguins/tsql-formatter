@@ -7,35 +7,35 @@
   <Commands package="guidTSqlFormatterPackage">
 
     <Groups>
-      <!-- Group in Tools menu -->
+      <!-- Grupo en el menú Herramientas -->
       <Group guid="guidTSqlFormatterPackageCmdSet" id="TSqlFormatterMenuGroup" priority="0x0600">
         <Parent guid="guidSHLMainMenu" id="IDM_VS_MENU_TOOLS"/>
       </Group>
     </Groups>
 
     <Buttons>
-      <!-- Format SQL Command -->
+      <!-- Comando Formatear SQL -->
       <Button guid="guidTSqlFormatterPackageCmdSet" id="FormatSqlCommandId" priority="0x0100" type="Button">
         <Parent guid="guidTSqlFormatterPackageCmdSet" id="TSqlFormatterMenuGroup" />
         <Strings>
-          <ButtonText>Format T-SQL</ButtonText>
-          <ToolTipText>Format the current SQL query</ToolTipText>
+          <ButtonText>Formatear T-SQL</ButtonText>
+          <ToolTipText>Formatea la consulta SQL actual</ToolTipText>
         </Strings>
       </Button>
 
-      <!-- Settings Command -->
+      <!-- Comando de configuración -->
       <Button guid="guidTSqlFormatterPackageCmdSet" id="SettingsCommandId" priority="0x0200" type="Button">
         <Parent guid="guidTSqlFormatterPackageCmdSet" id="TSqlFormatterMenuGroup" />
         <Strings>
-          <ButtonText>T-SQL Formatter Settings...</ButtonText>
-          <ToolTipText>Open T-SQL Formatter Settings</ToolTipText>
+          <ButtonText>Configuración de T-SQL Formatter...</ButtonText>
+          <ToolTipText>Abrir configuración del T-SQL Formatter</ToolTipText>
         </Strings>
       </Button>
     </Buttons>
 
   </Commands>
 
-  <!-- KeyBindings - TODO: SSMSと競合しないショートカットキーを設定する -->
+  <!-- Atajos de teclado - TODO: Configurar teclas de acceso rápido sin conflictos con SSMS -->
   <!--
   <KeyBindings>
     <KeyBinding guid="guidTSqlFormatterPackageCmdSet" id="FormatSqlCommandId" editor="guidVSStd97" key1="K" mod1="Control Shift" />

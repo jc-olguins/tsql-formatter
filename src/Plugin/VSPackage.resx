@@ -63,7 +63,7 @@
     <comment>Package name</comment>
   </data>
   <data name="112" xml:space="preserve">
-    <value>A SQL Server Management Studio extension for formatting T-SQL queries with customizable rules.</value>
+    <value>Extensión para SQL Server Management Studio para formatear consultas T-SQL con reglas personalizables.</value>
     <comment>Package description</comment>
   </data>
 </root>

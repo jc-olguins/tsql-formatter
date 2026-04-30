@@ -16,24 +16,24 @@ namespace TSqlFormatter.Extension
     /// This is the class that implements the package exposed by this assembly.
     /// </summary>
     [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
-    [Guid(PackageGuidString)]
+    [Guid(CadenaGuidPaquete)]
     [ProvideAutoLoad(VSConstants.UICONTEXT.ShellInitialized_string, PackageAutoLoadFlags.BackgroundLoad)]
     [ProvideAutoLoad(VSConstants.UICONTEXT.NoSolution_string, PackageAutoLoadFlags.BackgroundLoad)]
-    public sealed class TSqlFormatterPackage : AsyncPackage
+    public sealed class PaqueteTSqlFormateador : AsyncPackage
     {
         /// <summary>
-        /// TSqlFormatterPackage GUID string.
+        /// PaqueteTSqlFormateador GUID string.
         /// </summary>
-        public const string PackageGuidString = "a1b2c3d4-e5f6-7890-abcd-ef1234567890";
+        public const string CadenaGuidPaquete = "a1b2c3d4-e5f6-7890-abcd-ef1234567890";
 
         private DTE2? _dte;
-        private Commands.FormatSqlCommand? _formatCommand;
-        private Commands.SettingsCommand? _settingsCommand;
+        private Commands.ComandoFormatearSql? _comandoFormatear;
+        private Commands.ComandoConfiguracion? _comandoConfiguracion;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="TSqlFormatterPackage"/> class.
+        /// Initializes a new instance of the <see cref="PaqueteTSqlFormateador"/> class.
         /// </summary>
-        public TSqlFormatterPackage()
+        public PaqueteTSqlFormateador()
         {
         }
 
@@ -48,23 +48,23 @@ namespace TSqlFormatter.Extension
 
             try
             {
-                Logger.Instance.Info("TSqlFormatterPackage initializing...");
+                Registrador.Instancia.Informar("PaqueteTSqlFormateador inicializando...");
 
                 _dte = await GetServiceAsync(typeof(DTE)) as DTE2;
                 if (_dte == null)
                 {
-                    Logger.Instance.Error("Failed to get DTE service");
+                    Registrador.Instancia.Error("No se pudo obtener el servicio DTE");
                     return;
                 }
 
-                // Initialize commands using DTE CommandBars
+                // Inicializar comandos usando CommandBars de DTE
                 await InitializeMenusAsync();
 
-                Logger.Instance.Info("TSqlFormatterPackage initialized successfully");
+                Registrador.Instancia.Informar("PaqueteTSqlFormateador inicializado correctamente");
             }
             catch (Exception ex)
             {
-                Logger.Instance.Error("Failed to initialize TSqlFormatterPackage", ex);
+                Registrador.Instancia.Error("Error al inicializar PaqueteTSqlFormateador", ex);
             }
         }
 
@@ -74,86 +74,86 @@ namespace TSqlFormatter.Extension
 
             try
             {
-                // Get the Tools menu
+                // Obtener el menú Herramientas
                 var commandBars = _dte!.CommandBars as CommandBars;
                 if (commandBars == null)
                 {
-                    Logger.Instance.Error("Could not get CommandBars");
+                    Registrador.Instancia.Error("No se pudo obtener CommandBars");
                     return;
                 }
 
                 var menuBar = commandBars["MenuBar"];
-                CommandBarPopup? toolsMenu = null;
+                CommandBarPopup? menuHerramientas = null;
 
-                // Find Tools menu (try multiple names for localization)
+                // Buscar el menú Herramientas (intentar múltiples nombres para localización)
                 foreach (CommandBarControl control in menuBar.Controls)
                 {
-                    if (control.Caption.Contains("Tools") || control.Caption.Contains("ツール"))
+                    if (control.Caption.Contains("Tools") || control.Caption.Contains("Herramientas"))
                     {
-                        toolsMenu = control as CommandBarPopup;
+                        menuHerramientas = control as CommandBarPopup;
                         break;
                     }
                 }
 
-                if (toolsMenu == null)
+                if (menuHerramientas == null)
                 {
-                    Logger.Instance.Error("Could not find Tools menu");
+                    Registrador.Instancia.Error("No se encontró el menú Herramientas");
                     return;
                 }
 
-                // Create T-SQL Formatter submenu
-                var formatterPopup = (CommandBarPopup)toolsMenu.Controls.Add(
+                // Crear submenú T-SQL Formatter
+                var popupFormateador = (CommandBarPopup)menuHerramientas.Controls.Add(
                     MsoControlType.msoControlPopup,
                     Type.Missing,
                     Type.Missing,
                     1,
                     true);
-                formatterPopup.Caption = "T-SQL Formatter";
+                popupFormateador.Caption = "T-SQL Formatter";
 
-                // Add Format SQL command
-                var formatButton = (CommandBarButton)formatterPopup.Controls.Add(
+                // Agregar comando Formatear SQL
+                var botonFormatear = (CommandBarButton)popupFormateador.Controls.Add(
                     MsoControlType.msoControlButton,
                     Type.Missing,
                     Type.Missing,
                     Type.Missing,
                     true);
-                formatButton.Caption = "Format T-SQL";
-                formatButton.TooltipText = "Format the current SQL query";
-                formatButton.Click += FormatButton_Click;
+                botonFormatear.Caption = "Formatear T-SQL";
+                botonFormatear.TooltipText = "Formatea la consulta SQL actual";
+                botonFormatear.Click += BotonFormatear_Click;
 
-                // Add Settings command
-                var settingsButton = (CommandBarButton)formatterPopup.Controls.Add(
+                // Agregar comando Configuración
+                var botonConfiguracion = (CommandBarButton)popupFormateador.Controls.Add(
                     MsoControlType.msoControlButton,
                     Type.Missing,
                     Type.Missing,
                     Type.Missing,
                     true);
-                settingsButton.Caption = "Settings...";
-                settingsButton.TooltipText = "Open T-SQL Formatter Settings";
-                settingsButton.Click += SettingsButton_Click;
+                botonConfiguracion.Caption = "Configuración...";
+                botonConfiguracion.TooltipText = "Abrir configuración de T-SQL Formatter";
+                botonConfiguracion.Click += BotonConfiguracion_Click;
 
-                // Initialize command handlers
-                _formatCommand = new Commands.FormatSqlCommand(this);
-                _settingsCommand = new Commands.SettingsCommand(this);
+                // Inicializar manejadores de comandos
+                _comandoFormatear = new Commands.ComandoFormatearSql(this);
+                _comandoConfiguracion = new Commands.ComandoConfiguracion(this);
 
-                Logger.Instance.Info("Menus created successfully");
+                Registrador.Instancia.Informar("Menús creados correctamente");
             }
             catch (Exception ex)
             {
-                Logger.Instance.Error("Failed to create menus", ex);
+                Registrador.Instancia.Error("Error al crear los menús", ex);
             }
         }
 
-        private void FormatButton_Click(CommandBarButton ctrl, ref bool cancelDefault)
+        private void BotonFormatear_Click(CommandBarButton ctrl, ref bool cancelDefault)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
-            _formatCommand?.Execute();
+            _comandoFormatear?.Ejecutar();
         }
 
-        private void SettingsButton_Click(CommandBarButton ctrl, ref bool cancelDefault)
+        private void BotonConfiguracion_Click(CommandBarButton ctrl, ref bool cancelDefault)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
-            _settingsCommand?.Execute();
+            _comandoConfiguracion?.Ejecutar();
         }
 
         #endregion
